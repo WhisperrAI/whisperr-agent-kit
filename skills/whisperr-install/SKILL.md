@@ -188,8 +188,8 @@ be done before you finish. Steps 5 and 6 of this skill cover them.
    used; milestone reached; item saved; reminder set and disabled; feature
    used and premium feature used; limit hit; marketing or notification
    consent changed; every push or email the app sends a user by itself
-   (`app_message_sent` with `channel` `push` or `email`, at each send site; skip only codes, receipts and
-   password resets). When the work order or a guide has a code for it, use
+   (`app_message_sent` with `channel` `push` or `email`, at each send
+   site; skip only codes, receipts and password resets). When the work order or a guide has a code for it, use
    that code. Otherwise name it after the app's own moment and register it
    with the matching slot (`core_attempt`, `setup_start`, `setup_finish`,
    `goal_set`, `goal_completed`, `streak_updated`, `streak_broken`,
