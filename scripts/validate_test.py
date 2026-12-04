@@ -52,6 +52,8 @@ class OpenAIAuthTest(unittest.TestCase):
             {"type": "oauth", "client": {"mode": "cimd"}, "scopes": ["data:read"]},
             {"type": "oauth", "client": {"mode": "dcr"}, "baseScopes": ["data:write"]},
             {"type": "api_key", "client": {"mode": "dcr"}},
+            {"type": "oauth", "client": "cimd"},
+            "oauth",
         ):
             with self.subTest(auth=auth):
                 self.assertTrue(openai_auth_findings(server(auth)))

@@ -16,7 +16,7 @@ Test account
 
 Connect
 1. In ChatGPT, click Connect on the Whisperr plugin.
-2. On the Whisperr sign-in page that opens, click "Sign in with a reviewer password" (below "Reviewing Whisperr for a directory?"), then sign in with the account above. You can also sign in at the login URL first; Connect then goes straight to step 3.
+2. On the Whisperr sign-in page that opens, click "Sign in with a reviewer password" (at the bottom of the form, after "Reviewing Whisperr for a directory?"), then sign in with the account above. You can also sign in at the login URL first; Connect then goes straight to step 3.
 3. On the consent screen, choose Whisperr Demo if it is not already selected, then click "Allow access". You return to ChatGPT.
 
 Test cases

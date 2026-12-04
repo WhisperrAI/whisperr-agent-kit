@@ -88,6 +88,7 @@ OAI_AUTH_KEYS = {
     "authorizationServerBase", "resource", "baseScopes", "defaultScopes",
     "oidcEnabled", "oidcConfigurationUrl", "oidcUserinfoEndpoint", "oidcScopesSupported",
 }
+# whisperr-go internal/mcp/types.go SupportedScopes plus offline_access.
 SERVER_SCOPES = {"data:read", "install:write", "changes:propose", "offline_access"}
 
 
@@ -95,11 +96,16 @@ def openai_auth_findings(srv: dict) -> list[str]:
     """Problems in a server's extensions["com.openai"].auth, per OpenAI's
     OAuth configuration reference (developers.openai.com/plugins/build/plugins)."""
     ext = srv.get("extensions", {})
+    if not isinstance(ext, dict):
+        return ["extensions must be an object"]
     if set(ext) - {"com.openai"}:
         return [f"unknown extensions {sorted(set(ext) - {'com.openai'})}"]
-    auth = ext.get("com.openai", {}).get("auth")
-    if auth is None:
-        return ["extensions.com.openai.auth required (OAuth client mode for ChatGPT)"]
+    oai = ext.get("com.openai", {})
+    auth = oai.get("auth") if isinstance(oai, dict) else None
+    if not isinstance(auth, dict):
+        return ["extensions.com.openai.auth object required (OAuth client mode for ChatGPT)"]
+    if not isinstance(auth.get("client", {}), dict):
+        return ["auth.client must be an object"]
     out = []
     if auth.get("type") != "oauth":
         out.append("auth.type must be oauth")
