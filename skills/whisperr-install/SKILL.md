@@ -63,12 +63,13 @@ the user pasted a copy prompt from the dashboard (lines such as `Platform:`,
 `Email permission:` and `Main action in this app:`), use those answers.
 
 **Publishable key.** Take the `wpk_…` key from the prompt. Without one, use
-the key the app's code or config already has. When it has none, call
-`get_publishable_key` if the server offers it, tell the user which app the
-key belongs to and wait for them to confirm before the first write. When it
-returns no key, create one with `create_api_key` (kind
-`publishable_ingestion_key`) where the server offers it. Otherwise ask the
-user to create it in the Whisperr dashboard: **Settings → API keys →
+the `wpk_…` key the app's client code or public config already has (never a
+`wrk_…` key). When it has none, call `get_publishable_key` if the server
+offers it, read the app's name with `get_workspace_context`, tell the user
+and wait for them to confirm before the first write. When it returns no key,
+create one with `create_api_key` (kind `publishable_ingestion_key`, a name
+such as `<app> client`) where the server offers it. If no tool is offered or
+the call fails, ask the user to create it in the Whisperr dashboard: **Settings → API keys →
 Create key → App**. Whenever a Whisperr tool's schema has `publishable_key`,
 pass this key; writes fail with `publishable_key_required` without it. On
 `workspace_mismatch`, stop and ask the user to sign in to the app the key
