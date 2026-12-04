@@ -50,7 +50,7 @@ the app holds consent for it, or pass `optedIn: false`.
 Sync every channel opt-out the app stores, push as well as email, in the code
 path that saves it. When the backend records an email opt-out (an unsubscribe
 link, a settings API, an admin tool), call `identify` in that code path with
-the email channel opted out. A plain event does not change Whisperr's email consent (only
+the email channel opted out. A plain event does not change Whisperr's consent (only
 `marketing_consent_changed` with `channel` and `status` does), and the client
 may never identify the user again. Use the `channels` form: the `email`
 shortcut always opts the address in. For the same reason, every other server
@@ -67,8 +67,9 @@ Python and PHP name the field `opted_in` (`"opted_in": False`,
 email, optedIn: false)`.
 
 For an in-app push switch (not the OS permission), track
-`marketing_consent_changed` with `channel: "push"` and `status: "opted_out"`,
-and `"opted_in"` from the server when the user turns it back on.
+`marketing_consent_changed` with `channel: "push"` and `status: "opted_out"`
+where the app saves the switch, client or server. Send `"opted_in"` from the
+server when the user turns it back on: a publishable key can only opt out.
 
 `POST /v1/consent/assertions` (server key only) records consent proof or an
 opt-out. It does not make a contact sendable by itself. Docs:
@@ -87,15 +88,16 @@ A test that starts the real server, or loads the `.env` that holds
 script or simulator that drives a locally running server. Read the
 repository's test scripts, CI config, seed scripts and dev routes, and set
 the SDK's `disabled` option from the same flag that turns that mode on
-(`NODE_ENV` is `test`, `DEV_ROUTES=1`, a seed or fake-clock flag). A README
+(`NODE_ENV` is `test`, a dev-routes flag such as `DEV_ROUTES=1`, a seed or
+fake-clock flag). A README
 note is not enough. The option is `disabled: true` in Node, `disabled=True` in Python
 (the `WHISPERR_DISABLED` setting in Django; read the key with
 `os.environ.get`), `'disabled' => true` in PHP
 (the `WHISPERR_DISABLED` env var in Laravel), `Disabled = true` in .NET. The web and
 React Native SDKs take `disabled: true` too.
 
-Without a key the SDK is off as well, never a startup crash: Node throws
-`apiKey is required` when it is on without one. Log one warning when the key
+Without a key the SDK is off as well, never a startup crash: every server SDK
+throws at startup when it is on without one (Node `apiKey is required`). Log one warning when the key
 is missing.
 
 ```ts
