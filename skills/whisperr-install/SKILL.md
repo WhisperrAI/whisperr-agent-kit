@@ -37,13 +37,17 @@ says so. The install ends with `complete_integration` (step 10), not before.
   earlier opt-out, including the unsubscribe link, is kept. Never opt in a phone or
   pass `verified: true` from client code, and never use the `phone`
   shortcut. If the repository has no backend, tell the user to answer the
-  email permission question in the dashboard.
+  email permission question in the dashboard. Sync every channel opt-out the
+  app stores, push as well as email (see
+  [references/server.md](references/server.md)).
 - **Keys.** Client code (mobile, browser) uses the **publishable** key
   (`wpk_…`). The server key (`wrk_…`) stays on servers, in secrets. Never put
   `wrk_` in app code. Never commit a real key to a tracked file that is not
-  already used for public config. Keep Whisperr off in tests and CI with
-  the SDK's `disabled` option (see
-  [references/server.md](references/server.md), "Keep Whisperr off in tests").
+  already used for public config. Keep Whisperr off in tests, CI, seed
+  scripts, simulators and dev-only modes, and when the key is missing, with
+  the SDK's `disabled` option, never a startup crash (see
+  [references/server.md](references/server.md), "Keep Whisperr off in tests,
+  seeds and dev modes").
 - **Stable user id.** `identify(userId)` takes the app's own stable user id,
   never an email or phone number. Every Whisperr call for a user (client,
   server, RevenueCat, Superwall, Adapty) uses this same id.
@@ -183,13 +187,16 @@ be done before you finish. Steps 5 and 6 of this skill cover them.
    finish; goal set and completed; streak updated, broken and protection
    used; milestone reached; item saved; reminder set and disabled; feature
    used and premium feature used; limit hit; marketing or notification
-   consent changed. When the work order or a guide has a code for it, use
+   consent changed; every push or email the app sends a user by itself
+   (`app_message_sent` with `channel` `push` or `email`, at each send
+   site; skip only codes, receipts and password resets). When the work order or a guide has a code for it, use
    that code. Otherwise name it after the app's own moment and register it
    with the matching slot (`core_attempt`, `setup_start`, `setup_finish`,
    `goal_set`, `goal_completed`, `streak_updated`, `streak_broken`,
    `streak_protection_used`, `milestone_reached`, `saved_item`,
    `reminder_set`, `reminder_disabled`, `feature_used`,
-   `premium_feature_used`, `marketing_consent_changed`), or `none`.
+   `premium_feature_used`, `marketing_consent_changed`, `app_message_sent`),
+   or `none`.
 4. **Money**, only when the app really has the feature:
    - A paywall: track `paywall_viewed` (with its `placement`) and
      `paywall_dismissed`, and register both with slot `none`. Do this also
