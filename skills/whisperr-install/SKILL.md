@@ -41,7 +41,9 @@ says so. The install ends with `complete_integration` (step 10), not before.
 - **Keys.** Client code (mobile, browser) uses the **publishable** key
   (`wpk_…`). The server key (`wrk_…`) stays on servers, in secrets. Never put
   `wrk_` in app code. Never commit a real key to a tracked file that is not
-  already used for public config.
+  already used for public config. Keep Whisperr off in tests and CI with
+  the SDK's `disabled` option (see
+  [references/server.md](references/server.md), "Keep Whisperr off in tests").
 - **Stable user id.** `identify(userId)` takes the app's own stable user id,
   never an email or phone number. Every Whisperr call for a user (client,
   server, RevenueCat, Superwall, Adapty) uses this same id.

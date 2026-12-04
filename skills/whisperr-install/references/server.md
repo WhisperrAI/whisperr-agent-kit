@@ -47,6 +47,12 @@ The Node, Python and PHP SDKs send `opted_in: true` when `optedIn` is
 omitted, and their `phone` shortcut does the same. Wire a channel only when
 the app holds consent for it, or pass `optedIn: false`.
 
+When the backend changes a user's email choice (an unsubscribe link, a
+settings API, an admin tool), call `identify` in that code path with the new
+choice, for example `optedIn: false` after an unsubscribe. An event alone
+does not change Whisperr's email consent, and the client may never identify
+the user again.
+
 `POST /v1/consent/assertions` (server key only) records consent proof or an
 opt-out. It does not make a contact sendable by itself. Docs:
 https://docs.whisperr.net/concepts/consent/
@@ -56,6 +62,27 @@ handler returns. Long-running servers: `await whisperr.shutdown()` on exit.
 
 Express helper: `app.use(whisperrExpress(whisperr))` from
 `@whisperr/node/express`, after auth middleware.
+
+## Keep Whisperr off in tests
+
+A test that starts the real server, or loads the `.env` that holds
+`WHISPERR_API_KEY`, sends its test users to the live app. Read the
+repository's test scripts and CI config, and pass the SDK's `disabled`
+option under the test environment: `disabled: true` in Node,
+`disabled=True` in Python (`WHISPERR_DISABLED` in Django),
+`'disabled' => true` in PHP (`WHISPERR_DISABLED` in Laravel),
+`Disabled = true` in .NET.
+
+```ts
+const apiKey = process.env.WHISPERR_API_KEY;
+export const whisperr = createWhisperr({
+  apiKey: apiKey ?? "",
+  disabled: !apiKey || process.env.NODE_ENV === "test",
+});
+```
+
+Leave `WHISPERR_API_KEY` out of test env files. Run the tests once and check
+that no new users or events arrived (`get_received_events`).
 
 ## Billing events
 
