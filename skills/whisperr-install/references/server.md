@@ -43,15 +43,25 @@ whisperr.identify(userId, {
 Send the app's own flags, never a guess. This server-key `identify` is what
 makes the contact sendable, also for an address the app sent first.
 
-The Node, Python and PHP SDKs send `opted_in: true` when `optedIn` is
-omitted, and their `phone` shortcut does the same. Wire a channel only when
+The Node, Python, PHP and .NET SDKs send `opted_in: true` when `optedIn` is
+omitted, and their `email` and `phone` shortcuts do the same. Wire a channel only when
 the app holds consent for it, or pass `optedIn: false`.
 
-When the backend changes a user's email choice (an unsubscribe link, a
-settings API, an admin tool), call `identify` in that code path with the new
-choice, for example `optedIn: false` after an unsubscribe. An event alone
-does not change Whisperr's email consent, and the client may never identify
-the user again.
+When the backend records an email opt-out (an unsubscribe link, a settings
+API, an admin tool), call `identify` in that code path with the email channel
+opted out. An event alone does not change Whisperr's email consent, and the
+client may never identify the user again. Use the `channels` form: the `email`
+shortcut always opts the address in.
+
+```ts
+whisperr.identify(userId, {
+  channels: [{ type: "email", address: user.email, optedIn: false }],
+});
+```
+
+Python and PHP name the field `opted_in` (`"opted_in": False`,
+`'opted_in' => false`). .NET: `new WhisperrChannel(WhisperrChannelType.Email,
+email, optedIn: false)`.
 
 `POST /v1/consent/assertions` (server key only) records consent proof or an
 opt-out. It does not make a contact sendable by itself. Docs:
@@ -68,21 +78,23 @@ Express helper: `app.use(whisperrExpress(whisperr))` from
 A test that starts the real server, or loads the `.env` that holds
 `WHISPERR_API_KEY`, sends its test users to the live app. Read the
 repository's test scripts and CI config, and pass the SDK's `disabled`
-option under the test environment: `disabled: true` in Node,
-`disabled=True` in Python (`WHISPERR_DISABLED` in Django),
-`'disabled' => true` in PHP (`WHISPERR_DISABLED` in Laravel),
-`Disabled = true` in .NET.
+option under the test environment (`NODE_ENV` is `test`, or the flag the test
+script sets): `disabled: true` in Node, `disabled=True` in Python
+(`WHISPERR_DISABLED` in Django), `'disabled' => true` in PHP
+(`WHISPERR_DISABLED` in Laravel), `Disabled = true` in .NET. The web and
+React Native SDKs take `disabled: true` too.
 
 ```ts
-const apiKey = process.env.WHISPERR_API_KEY;
 export const whisperr = createWhisperr({
-  apiKey: apiKey ?? "",
-  disabled: !apiKey || process.env.NODE_ENV === "test",
+  apiKey: process.env.WHISPERR_API_KEY ?? "",
+  disabled: process.env.NODE_ENV === "test",
 });
 ```
 
-Leave `WHISPERR_API_KEY` out of test env files. Run the tests once and check
-that no new users or events arrived (`get_received_events`).
+Turn it off only under tests, so a missing key in production still fails
+loudly. Leave `WHISPERR_API_KEY` out of test env files. When the unit tests
+run locally without other services, run them once and check with
+`get_received_events` that none of the test users' events arrived.
 
 ## Billing events
 
