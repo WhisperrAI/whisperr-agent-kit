@@ -3,7 +3,18 @@
   "mcpServers": {
     "whisperr": {
       "type": "streamable-http",
-      "url": "https://mcp.whisperr.net/mcp"
+      "url": "https://mcp.whisperr.net/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "cimd"
+            },
+            "baseScopes": ["data:read", "install:write", "changes:propose"]
+          }
+        }
+      }
     }
   }
 }

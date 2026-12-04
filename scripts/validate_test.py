@@ -1,7 +1,13 @@
-"""Tests for the literal SDK version check in validate.py."""
+"""Tests for validate.py checks."""
 import unittest
 
-from validate import version_findings
+from validate import openai_auth_findings, version_findings, without_server_extensions
+
+URL = "https://mcp.whisperr.net/mcp"
+
+
+def server(auth):
+    return {"type": "streamable-http", "url": URL, "extensions": {"com.openai": {"auth": auth}}}
 
 
 class VersionFindingsTest(unittest.TestCase):
@@ -29,6 +35,33 @@ class VersionFindingsTest(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(version_findings(text), [])
+
+
+class OpenAIAuthTest(unittest.TestCase):
+    def test_accepts_cimd_with_base_scopes(self):
+        auth = {"type": "oauth", "client": {"mode": "cimd"}, "baseScopes": ["data:read", "changes:propose"]}
+        self.assertEqual(openai_auth_findings(server(auth)), [])
+
+    def test_requires_auth(self):
+        self.assertEqual(len(openai_auth_findings({"type": "streamable-http", "url": URL})), 1)
+
+    def test_rejects_bad_auth(self):
+        for auth in (
+            {"type": "oauth", "client": {"mode": "provided", "clientId": "x"}},
+            {"type": "oauth", "client": {"mode": "cimd", "clientId": "x"}},
+            {"type": "oauth", "client": {"mode": "cimd"}, "scopes": ["data:read"]},
+            {"type": "oauth", "client": {"mode": "dcr"}, "baseScopes": ["data:write"]},
+            {"type": "api_key", "client": {"mode": "dcr"}},
+        ):
+            with self.subTest(auth=auth):
+                self.assertTrue(openai_auth_findings(server(auth)))
+
+    def test_schema_view_drops_only_server_extensions(self):
+        doc = {"$schema": "s", "mcpServers": {"whisperr": server({"type": "oauth"})}}
+        self.assertEqual(
+            without_server_extensions(doc),
+            {"$schema": "s", "mcpServers": {"whisperr": {"type": "streamable-http", "url": URL}}},
+        )
 
 
 if __name__ == "__main__":
