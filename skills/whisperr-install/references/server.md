@@ -49,9 +49,11 @@ the app holds consent for it, or pass `optedIn: false`.
 
 When the backend records an email opt-out (an unsubscribe link, a settings
 API, an admin tool), call `identify` in that code path with the email channel
-opted out. An event alone does not change Whisperr's email consent, and the
-client may never identify the user again. Use the `channels` form: the `email`
-shortcut always opts the address in.
+opted out. A plain event does not change Whisperr's email consent (only
+`marketing_consent_changed` with `channel` and `status` does), and the client
+may never identify the user again. Use the `channels` form: the `email`
+shortcut always opts the address in. For the same reason, every other server
+`identify` that sends this user's email must pass the stored choice.
 
 ```ts
 whisperr.identify(userId, {
@@ -80,8 +82,9 @@ A test that starts the real server, or loads the `.env` that holds
 repository's test scripts and CI config, and pass the SDK's `disabled`
 option under the test environment (`NODE_ENV` is `test`, or the flag the test
 script sets): `disabled: true` in Node, `disabled=True` in Python
-(`WHISPERR_DISABLED` in Django), `'disabled' => true` in PHP
-(`WHISPERR_DISABLED` in Laravel), `Disabled = true` in .NET. The web and
+(the `WHISPERR_DISABLED` setting in Django; read the key with
+`os.environ.get`), `'disabled' => true` in PHP
+(the `WHISPERR_DISABLED` env var in Laravel), `Disabled = true` in .NET. The web and
 React Native SDKs take `disabled: true` too.
 
 ```ts
