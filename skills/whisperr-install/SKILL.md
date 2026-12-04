@@ -62,8 +62,14 @@ Look for the Whisperr MCP tools (server name `whisperr`, at
 the user pasted a copy prompt from the dashboard (lines such as `Platform:`,
 `Email permission:` and `Main action in this app:`), use those answers.
 
-**Publishable key.** Take the `wpk_…` key from the prompt. Without one, ask
-the user to create it in the Whisperr dashboard: **Settings → API keys →
+**Publishable key.** Take the `wpk_…` key from the prompt. Without one, use
+the `wpk_…` key the app's client code or public config already has (never a
+`wrk_…` key). When it has none, call `get_publishable_key` if the server
+offers it, read the app's name with `get_workspace_context`, tell the user
+and wait for them to confirm before the first write. When it returns no key,
+create one with `create_api_key` (kind `publishable_ingestion_key`, a name
+such as `<app> client`) where the server offers it. If no tool is offered or
+the call fails, ask the user to create it in the Whisperr dashboard: **Settings → API keys →
 Create key → App**. Whenever a Whisperr tool's schema has `publishable_key`,
 pass this key; writes fail with `publishable_key_required` without it. On
 `workspace_mismatch`, stop and ask the user to sign in to the app the key
@@ -247,7 +253,7 @@ Read the reference for the platform and follow it exactly:
 Every platform needs the same parts:
 
 1. **Key.** Put the publishable key in the platform's public config (the
-   reference names the variable). Whisperr tools never return keys. When the
+   reference names the variable). When the
    user gives an API base URL, pass it to the SDK's `baseUrl` (or the platform's public base-URL
    variable). Do not hardcode `https://api.whisperr.net`.
 2. **Init once** at app start.

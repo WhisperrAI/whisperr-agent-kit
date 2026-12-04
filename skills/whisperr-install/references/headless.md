@@ -24,8 +24,9 @@ What the token allows:
   later, and it can call `complete_integration`.
 - An owner or admin can revoke it at any time in the dashboard.
 
-Install tools still need the `wpk_` publishable key as `publishable_key`;
-Whisperr refuses a key from another app.
+Install tools still need the `wpk_` publishable key as `publishable_key`
+(get it as **Publishable key** in SKILL.md describes); Whisperr refuses a key
+from another app.
 
 An install can outlast the token. A `401` with `invalid_token` means it is
 wrong, expired or revoked, or its creator is no longer an owner or admin: ask

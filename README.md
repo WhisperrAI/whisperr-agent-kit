@@ -168,7 +168,9 @@ key variable. The `whisperr-install` skill offers to do this for you.
   test events, deployment identifiers such as a commit SHA, and your
   questions about your data.
 - Whisperr tools never return delivery addresses (email, phone, push
-  tokens), API keys or secrets. Changes to your workspace apply when the
+  tokens), provider credentials or existing server keys. The app's
+  publishable key (`wpk_…`) is public by design and can be read, and a key or
+  install token the agent creates is shown to that agent once. Changes to your workspace apply when the
   agent calls the tool. Risky ones, such as messages to real people,
   deletions, revocations and team changes, run only after an owner or admin
   confirms the exact summary in the agent.
