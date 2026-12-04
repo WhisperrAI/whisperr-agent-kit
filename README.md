@@ -201,6 +201,7 @@ https://whisperr.net/terms/ · Security: https://whisperr.net/security/
 | `registry/server.json` | Official MCP Registry entry `net.whisperr/whisperr` |
 | `scripts/validate.py` | Manifest, schema and skill checks (CI) |
 | `scripts/build-openai-zip.sh` | Builds `dist/whisperr-openai-plugin.zip` for the OpenAI plugin portal |
+| `REVIEWER-NOTES.md` | Test-account text for the OpenAI portal's Review details (not in the ZIP) |
 | `PUBLISHING.md` | Submission steps for each directory |
 
 ## Develop

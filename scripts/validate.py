@@ -3,9 +3,9 @@
 
 Checks JSON syntax, the vendored JSON schemas (Agent Plugins 1.0.0 and
 MCP Registry server.json), skill and rule front matter, cross-file
-consistency (name, version, MCP URL), OpenAI listing limits, and the Claude
-directory file rules, and that skill text names no literal Whisperr SDK
-version. Exit code 1 on any error.
+consistency (name, version, MCP URL), OpenAI listing limits and MCP auth
+settings, the Claude directory file rules, and that skill text names no
+literal Whisperr SDK version. Exit code 1 on any error.
 
 Usage: python3 scripts/validate.py [--require-schema]
 Needs: PyYAML; jsonschema for schema checks (required with --require-schema).
@@ -69,6 +69,60 @@ def check_yaml_files(yaml) -> None:
                 err(f"{p.relative_to(ROOT)}: invalid YAML: {e}")
 
 
+def without_server_extensions(doc: dict) -> dict:
+    """mcp.json minus each server's `extensions`.
+
+    OpenAI documents auth under mcpServers.<name>.extensions["com.openai"]
+    (developers.openai.com/plugins/build/plugins), but the Agent Plugins
+    1.0.0 schema does not allow the key yet. check_openai_auth checks it.
+    """
+    servers = {
+        name: {k: v for k, v in srv.items() if k != "extensions"} if isinstance(srv, dict) else srv
+        for name, srv in doc.get("mcpServers", {}).items()
+    }
+    return {**doc, "mcpServers": servers}
+
+
+OAI_AUTH_KEYS = {
+    "type", "client", "authorizationUrl", "tokenUrl", "registrationUrl",
+    "authorizationServerBase", "resource", "baseScopes", "defaultScopes",
+    "oidcEnabled", "oidcConfigurationUrl", "oidcUserinfoEndpoint", "oidcScopesSupported",
+}
+# whisperr-go internal/mcp/types.go SupportedScopes plus offline_access.
+SERVER_SCOPES = {"data:read", "install:write", "changes:propose", "offline_access"}
+
+
+def openai_auth_findings(srv: dict) -> list[str]:
+    """Problems in a server's extensions["com.openai"].auth, per OpenAI's
+    OAuth configuration reference (developers.openai.com/plugins/build/plugins)."""
+    ext = srv.get("extensions", {})
+    if not isinstance(ext, dict):
+        return ["extensions must be an object"]
+    if set(ext) - {"com.openai"}:
+        return [f"unknown extensions {sorted(set(ext) - {'com.openai'})}"]
+    oai = ext.get("com.openai", {})
+    auth = oai.get("auth") if isinstance(oai, dict) else None
+    if not isinstance(auth, dict):
+        return ["extensions.com.openai.auth object required (OAuth client mode for ChatGPT)"]
+    if not isinstance(auth.get("client", {}), dict):
+        return ["auth.client must be an object"]
+    out = []
+    if auth.get("type") != "oauth":
+        out.append("auth.type must be oauth")
+    if set(auth) - OAI_AUTH_KEYS:
+        out.append(f"auth: unknown keys {sorted(set(auth) - OAI_AUTH_KEYS)}")
+    client = auth.get("client", {})
+    if client.get("mode") not in ("cimd", "dcr"):
+        out.append("auth.client.mode must be cimd or dcr (public client, no secret)")
+    if set(client) - {"mode"}:
+        out.append("auth.client: cimd and dcr take no clientId or credentials")
+    for key in ("baseScopes", "defaultScopes"):
+        scopes = auth.get(key, [])
+        if not isinstance(scopes, list) or set(scopes) - SERVER_SCOPES:
+            out.append(f"auth.{key}: only {sorted(SERVER_SCOPES)}")
+    return out
+
+
 def schema_check(require: bool) -> None:
     try:
         import jsonschema  # type: ignore
@@ -84,6 +138,8 @@ def schema_check(require: bool) -> None:
         doc, schema = load_json(doc_rel), load_json(schema_rel)
         if doc is None or schema is None:
             continue
+        if doc_rel == "mcp.json":
+            doc = without_server_extensions(doc)
         cls = jsonschema.validators.validator_for(schema)
         validator = cls(schema, format_checker=cls.FORMAT_CHECKER)
         for e in sorted(validator.iter_errors(doc), key=lambda e: list(e.path)):
@@ -208,6 +264,8 @@ def check_manifests() -> None:
     srv = portable_mcp.get("mcpServers", {}).get(NAME, {})
     if srv.get("type") != "streamable-http" or srv.get("url") != MCP_URL:
         err(f"mcp.json: whisperr must be streamable-http {MCP_URL}")
+    for finding in openai_auth_findings(srv):
+        err(f"mcp.json whisperr: {finding}")
     srv = cursor.get("mcpServers", {}).get(NAME, {})
     if srv.get("url") != MCP_URL:
         err(f".cursor-plugin/plugin.json: mcpServers.whisperr.url must be {MCP_URL}")
