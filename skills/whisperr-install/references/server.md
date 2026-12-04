@@ -47,9 +47,10 @@ The Node, Python, PHP and .NET SDKs send `opted_in: true` when `optedIn` is
 omitted, and their `email` and `phone` shortcuts do the same. Wire a channel only when
 the app holds consent for it, or pass `optedIn: false`.
 
-When the backend records an email opt-out (an unsubscribe link, a settings
-API, an admin tool), call `identify` in that code path with the email channel
-opted out. A plain event does not change Whisperr's email consent (only
+Sync every channel opt-out the app stores, push as well as email, in the code
+path that saves it. When the backend records an email opt-out (an unsubscribe
+link, a settings API, an admin tool), call `identify` in that code path with
+the email channel opted out. A plain event does not change Whisperr's email consent (only
 `marketing_consent_changed` with `channel` and `status` does), and the client
 may never identify the user again. Use the `channels` form: the `email`
 shortcut always opts the address in. For the same reason, every other server
@@ -65,6 +66,10 @@ Python and PHP name the field `opted_in` (`"opted_in": False`,
 `'opted_in' => false`). .NET: `new WhisperrChannel(WhisperrChannelType.Email,
 email, optedIn: false)`.
 
+For an in-app push switch (not the OS permission), track
+`marketing_consent_changed` with `channel: "push"` and `status: "opted_out"`,
+and `"opted_in"` from the server when the user turns it back on.
+
 `POST /v1/consent/assertions` (server key only) records consent proof or an
 opt-out. It does not make a contact sendable by itself. Docs:
 https://docs.whisperr.net/concepts/consent/
@@ -75,27 +80,35 @@ handler returns. Long-running servers: `await whisperr.shutdown()` on exit.
 Express helper: `app.use(whisperrExpress(whisperr))` from
 `@whisperr/node/express`, after auth middleware.
 
-## Keep Whisperr off in tests
+## Keep Whisperr off in tests, seeds and dev modes
 
 A test that starts the real server, or loads the `.env` that holds
-`WHISPERR_API_KEY`, sends its test users to the live app. Read the
-repository's test scripts and CI config, and pass the SDK's `disabled`
-option under the test environment (`NODE_ENV` is `test`, or the flag the test
-script sets): `disabled: true` in Node, `disabled=True` in Python
+`WHISPERR_API_KEY`, sends its test users to the live app. So does a seed
+script or simulator that drives a locally running server. Read the
+repository's test scripts, CI config, seed scripts and dev routes, and set
+the SDK's `disabled` option from the same flag that turns that mode on
+(`NODE_ENV` is `test`, `DEV_ROUTES=1`, a seed or fake-clock flag). A README
+note is not enough. The option is `disabled: true` in Node, `disabled=True` in Python
 (the `WHISPERR_DISABLED` setting in Django; read the key with
 `os.environ.get`), `'disabled' => true` in PHP
 (the `WHISPERR_DISABLED` env var in Laravel), `Disabled = true` in .NET. The web and
 React Native SDKs take `disabled: true` too.
 
+Without a key the SDK is off as well, never a startup crash: Node throws
+`apiKey is required` when it is on without one. Log one warning when the key
+is missing.
+
 ```ts
+const apiKey = process.env.WHISPERR_API_KEY?.trim() ?? "";
+if (!apiKey) console.warn("WHISPERR_API_KEY is not set: Whisperr is off");
 export const whisperr = createWhisperr({
-  apiKey: process.env.WHISPERR_API_KEY ?? "",
-  disabled: process.env.NODE_ENV === "test",
+  apiKey,
+  // Add the flag of every seed, simulation or dev-only mode the app has.
+  disabled: !apiKey || process.env.NODE_ENV === "test",
 });
 ```
 
-Turn it off only under tests, so a missing key in production still fails
-loudly. Leave `WHISPERR_API_KEY` out of test env files. When the unit tests
+Leave `WHISPERR_API_KEY` out of test env files. When the unit tests
 run locally without other services, run them once and check with
 `get_received_events` that none of the test users' events arrived.
 
