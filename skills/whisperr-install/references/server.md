@@ -148,10 +148,11 @@ whisperr.track(appUserId, "subscription_renewed", {
 
 - `appUserId` is the app's own user id, the same id as `identify`. Map the
   provider's customer id to it with the app's own data. Never use an email.
-- `price` is a number in major units (`9.99`), not cents.
+- `price` is a number in major units (`9.99`), not cents. When
+  `get_event_guide` gives another unit for a field, follow the guide.
 - Webhooks can arrive twice. Send the event only when the app's own handler
   accepts the webhook as new.
-- Register these events (install skill, step 8) when they are not
+- Register these events (install skill, phase 4) when they are not
   registered.
 - Never send these events from the client.
 

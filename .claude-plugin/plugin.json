@@ -1,7 +1,7 @@
 {
   "name": "whisperr",
   "displayName": "Whisperr",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Install the Whisperr SDK with your own coding agent, verify that events arrive, and answer retention questions from your Whisperr data. Connects to the Whisperr remote MCP server.",
   "author": {
     "name": "Whisperr",
@@ -13,7 +13,7 @@
   "keywords": ["whisperr", "retention", "churn", "analytics", "sdk", "mcp", "react-native", "flutter", "swift"],
   "icon": "./assets/logo.png",
   "documentationUrl": "https://docs.whisperr.net/agents/",
-  "supportUrl": "https://github.com/WhisperrAI/whisperr-agent-kit/issues",
+  "supportUrl": "https://whisperr.net/support",
   "privacyPolicyUrl": "https://whisperr.net/privacy/",
   "termsOfServiceUrl": "https://whisperr.net/terms/"
 }

@@ -4,6 +4,12 @@ Use this prompt in AI app builders that cannot add a custom MCP server, or
 when you do not want to connect one: Lovable, Bolt, Replit, Rork, v0 and
 similar tools.
 
+If your tool accepts a custom MCP server, connect
+`https://mcp.whisperr.net/install` instead (39 install tools, browser
+sign-in). The agent then reads the plan, registers the events and checks the
+install by itself. With this prompt alone it cannot do those steps: finish
+**Connect** on the dashboard **Home**.
+
 The Whisperr dashboard builds the prompt for you: on **Home → Connect your
 code**, under **Other ways**, choose **App builder**. Use **Change** to pick
 the platform and answer the email permission question, then click **Copy the

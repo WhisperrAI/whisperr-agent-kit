@@ -1,9 +1,16 @@
 """Tests for validate.py checks."""
 import unittest
 
-from validate import openai_auth_findings, version_findings, without_server_extensions
+from validate import (
+    INSTALL_SKILL_MAX_CHARS,
+    INSTALL_SKILL_TERMS,
+    install_skill_findings,
+    openai_auth_findings,
+    version_findings,
+    without_server_extensions,
+)
 
-URL = "https://mcp.whisperr.net/mcp"
+URL = "https://mcp.whisperr.net/plugin"
 
 
 def server(auth):
@@ -64,6 +71,21 @@ class OpenAIAuthTest(unittest.TestCase):
             without_server_extensions(doc),
             {"$schema": "s", "mcpServers": {"whisperr": {"type": "streamable-http", "url": URL}}},
         )
+
+
+
+class InstallSkillTest(unittest.TestCase):
+    TERMS = " ".join(INSTALL_SKILL_TERMS)
+
+    def test_limits_the_length(self):
+        self.assertEqual(install_skill_findings(self.TERMS.ljust(INSTALL_SKILL_MAX_CHARS)), [])
+        self.assertEqual(len(install_skill_findings(self.TERMS.ljust(INSTALL_SKILL_MAX_CHARS + 1))), 1)
+
+    def test_requires_each_term(self):
+        for term in INSTALL_SKILL_TERMS:
+            with self.subTest(term=term):
+                text = " ".join(t for t in INSTALL_SKILL_TERMS if t != term)
+                self.assertEqual(install_skill_findings(text), [f"must mention `{term}`"])
 
 
 if __name__ == "__main__":

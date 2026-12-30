@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "whisperr",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Install the Whisperr SDK with your own coding agent, verify that events arrive, and answer retention questions from your Whisperr data. Connects to the Whisperr remote MCP server.",
   "author": {
     "name": "Whisperr",
@@ -16,12 +16,12 @@
       "interface": {
         "displayName": "Whisperr",
         "shortDescription": "Know who is leaving and why",
-        "longDescription": "Whisperr finds users who are about to churn and sends the right message at the right time. This plugin connects ChatGPT and Codex to your Whisperr workspace. In a codebase, it installs the Whisperr SDK (Swift, React Native, Flutter, web, Node), wires identify and tracked events with privacy rules, and checks that real events arrive. In chat, it reads your workspace: user counts, lifecycle stages, events, interventions and messages. It never returns delivery addresses, provider credentials or existing server keys. Changes, such as pausing an intervention, apply when you ask; risky ones, such as sending to real people, deleting or revoking, wait for your confirmation in the chat. A Whisperr account is required.",
+        "longDescription": "Whisperr finds users who are about to churn and sends the right message at the right time. This plugin connects ChatGPT and Codex to your Whisperr workspace. In a codebase, it installs the Whisperr SDK (Swift, React Native, Flutter, web, Node), wires identify and tracked events with privacy rules, and checks that real events arrive. In chat, it reads your workspace: user counts, lifecycle stages, events, interventions and messages. It never returns delivery addresses, provider credentials or existing server keys. Changes, such as pausing or resuming an intervention, apply when you ask. Retiring an event waits for your confirmation in the chat. Test sends, bulk deletes and team administration are not part of this plugin. A Whisperr account is required.",
         "developerName": "Whisperr",
         "category": "Developer Tools",
         "capabilities": ["Install the Whisperr SDK", "Verify received events", "Read retention data", "Make workspace changes"],
         "websiteURL": "https://whisperr.net",
-        "supportURL": "https://github.com/WhisperrAI/whisperr-agent-kit/issues",
+        "supportURL": "https://whisperr.net/support",
         "privacyPolicyURL": "https://whisperr.net/privacy/",
         "termsOfServiceURL": "https://whisperr.net/terms/",
         "defaultPrompt": [
@@ -89,7 +89,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "0.7.1: mcp.json declares the ChatGPT sign-in settings (a client metadata document, with data:read, install:write and changes:propose requested on every connection), alongside server fixes so that ChatGPT and directory reviewers can complete sign-in. 0.7.0: an install ends with complete_integration, and the server checks it before calling the install finished."
+        "release_notes": "0.8.0: the plugin connects to https://mcp.whisperr.net/plugin, with 41 tools for the three skills (you sign in again once); the install skill is shorter and follows the grouped work order, one-call event registration and the wiring checklist; Superwall and Adapty apps no longer get a rule that reports subscription events twice. 0.7.1: mcp.json declares the ChatGPT sign-in settings (a client metadata document, with data:read, install:write and changes:propose requested on every connection), alongside server fixes so that ChatGPT and directory reviewers can complete sign-in. 0.7.0: an install ends with complete_integration, and the server checks it before calling the install finished."
       }
     }
   }

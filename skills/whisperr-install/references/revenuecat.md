@@ -39,10 +39,9 @@ The webhook matches a RevenueCat customer to a Whisperr user by the
 **RevenueCat app user id**. So the id must be the same id that you pass to
 `whisperr.identify(userId)`.
 
-RevenueCat is the source of membership facts (start, renewal, payment
-failure, cancellation, expiry). Do not add client purchase events such as
-`subscription_started` for these facts. They would count each fact twice
-and miss renewals that happen outside the app.
+RevenueCat is the source of trial and membership facts (start, renewal,
+payment failure, cancellation, expiry). Send no `subscription_*` or `trial_*`
+event from the app **or its server**: each fact would count twice.
 
 ## Apps with login
 
@@ -80,5 +79,5 @@ Whisperr reads no other RevenueCat subscriber attribute. Do not send
 ## Check
 
 After a test purchase in the sandbox, the Whisperr tool
-`get_revenuecat_status` shows the share of RevenueCat
+`get_revenuecat_status` (on `/mcp`) shows the share of RevenueCat
 customers matched to Whisperr users.

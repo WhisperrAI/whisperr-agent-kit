@@ -17,9 +17,9 @@ The webhook matches a Superwall customer to a Whisperr user by Superwall's
 before the purchase. So the id must be the same id that you pass to
 `whisperr.identify(userId)`.
 
-Superwall is the source of membership facts (start, renewal, payment
-failure, cancellation, expiry). Do not add client purchase events such as
-`subscription_started` for these facts.
+Superwall is the source of trial and membership facts (start, renewal,
+payment failure, cancellation, expiry). Send no `subscription_*` or `trial_*`
+event from the app **or its server**: each fact would count twice.
 
 ## Apps with login
 
@@ -52,6 +52,6 @@ names in Superwall attributes for Whisperr.
 
 ## Check
 
-After a sandbox purchase, the Whisperr tool `get_superwall_status` shows
+After a sandbox purchase, the Whisperr tool `get_superwall_status` (on `/mcp`) shows
 the first event and the share of Superwall customers matched to Whisperr
 users.
