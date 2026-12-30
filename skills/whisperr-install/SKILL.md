@@ -96,9 +96,9 @@ Answer these for yourself, each with `file:line`:
 ## 3. Design
 
 Call `get_required_events` and match your findings to its groups (sort the items
-yourself if it returns none): identity · core loop · onboarding funnel · purchase
-funnel · subscription lifecycle · consent · messaging (push and email the app
-itself sends) · account end.
+yourself if it returns none): `identity`, `core_loop`, `onboarding_funnel`,
+`purchase_funnel`, `subscription_lifecycle`, `consent`, `messaging` (push and
+email the app itself sends), `account_end`.
 
 - **`must`**: wire it. **`should` / `could`**: wire it when the app has it.
 - **Conditional items** (`wire_if`, or `condition`): check the condition in the
@@ -154,8 +154,9 @@ reference: [swift](references/swift.md), [react-native](references/react-native.
   Still track the paywall.
 - **Stripe, store notifications or own billing:** send `subscription_*` and
   `trial_*` from the server, after it saves the new state. Never from the client.
-- **Automatic events** (`app_opened` and others the playbook lists): never
-  `track()` them. Register one only if a gap asks for it.
+- **Automatic events:** never `track()` or register a code in
+  `automatic_events`; the SDK sends it. On React Native and Flutter, the SDK sends
+  `push_permission_changed` when the app calls `setPushPermission`.
 - **Catalog.** If a backend sells products, courses or content, follow
   `get_catalog_integration_guide`. A feed is registered on `/install` or `/mcp`.
 
@@ -188,7 +189,7 @@ Call `complete_integration` with `publishable_key`, `revision_id`, your own
 Act on `status`, and fix any `warnings` that are true:
 
 - **`blocked`**: fix every gap and call again. The app has the moment: wire and
-  register it. It does not: give the reason in `skipped` (a group name covers a
+  register it. It does not: give the reason in `skipped` (a group key covers a
   whole group), or for a `must`, call `set_work_order_choice` (`not_for_us`).
   Another repository sends it: leave it open and tell the user. Setup
   questions: `get_playbook_setup_questions`, `check_playbook_setup_answers`,

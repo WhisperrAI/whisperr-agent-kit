@@ -17,8 +17,8 @@ a commit, or pass it as a tool argument.
 
 What the token allows:
 
-- One Whisperr app and the install tools only. It does not work on
-  `https://mcp.whisperr.net/mcp`.
+- One Whisperr app and the install tools only. It works only
+  on `/install`, not on `/plugin` or `/mcp`.
 - Reads and writes until it expires, 60 minutes after it was created by
   default. It can commit more than once, so you can add events you find
   later, and it can call `complete_integration`.

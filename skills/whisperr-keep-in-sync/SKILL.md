@@ -34,9 +34,11 @@ touches tracked code.
    - Logout still sends `user_logged_out` (when registered) before
      `reset()`. If the app uses RevenueCat, `Purchases.logIn` still gets
      the same user id; with Superwall or Adapty, that SDK's `identify` does.
-   - Billing events (`subscription_*`, `trial_started`) still come from the
-     server, after the app updates its own state, with the same user id.
-     With RevenueCat, Superwall or Adapty, no client membership events exist.
+   - One source sends the billing facts. With RevenueCat, Superwall or Adapty,
+     that service does: the app **and its server** send no `subscription_*` or
+     `trial_*` event. With Stripe, store notifications or own billing, the
+     server sends them after it saves the new state, with the same user id.
+     The client never does.
 3. If a call was deleted with its feature, check whether another platform
    or the server code of this app still sends the event. If none does,
    retire it with `retire_event` (step 5 below), which the user confirms.
@@ -112,10 +114,12 @@ you retired.
 Install the latest version (https://docs.whisperr.net/sdk-versions.json lists each
 package). Read the SDK changelog between the old and the new version for
 breaking changes (for example, a renamed `screen()` property or a new
-transport result). Remove manual calls for events that the SDK
-now sends by itself (`app_opened`, `app_installed`, `app_updated`,
-`app_backgrounded`, and in newer SDKs also `app_error` and
-`app_crashed`). Replace a manual `track()` of an app error
+transport result). Remove manual `track()` calls for the reserved codes, and
+never register them: `app_installed`, `app_updated`, `app_opened`,
+`app_backgrounded`, `app_error`, `app_crashed`, `screen_viewed`, `push_opened`,
+`push_received` and `push_permission_changed`. The SDK sends them, some only
+when the app calls its method (`screen()`, `trackPushOpened()`, and
+`setPushPermission` on React Native and Flutter): keep those calls. Replace a manual `track()` of an app error
 with the SDK's `trackError()`. Build and analyze before and after.
 
 ## Verify

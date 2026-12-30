@@ -15,6 +15,7 @@ alwaysApply: false
 - Logout: `track("user_logged_out")` (when it is in the work order), then `reset()`.
 - Track registered event codes in `snake_case`, on the success path of one real user action. Never in render, on a button tap or on a timer. No heartbeats. No free text or personal data in properties.
 - Many tailored events help Whisperr. Wire every real moment the code has and register it; ask only about ambiguous ones (not clearly in production, or sensitive data).
+- Never `track()` or register a code in `automatic_events`; the SDK sends it. On React Native and Flutter, the SDK sends `push_permission_changed` when the app calls `setPushPermission`.
 - Wire both ends of a funnel (start and finish). Send every property the code has; list a property it truly lacks in the event's `absent_properties` with the reason. Use the money unit that `get_event_guide` gives for each field.
 - Billing: one source sends the subscription facts. With RevenueCat, Superwall or Adapty, that service sends them: send no `subscription_*` or `trial_*` events from the app or its server (they would count twice), and give its login call (`Purchases.logIn`, Superwall `identify`, Adapty `identify`) the same user id as `identify`. With Stripe, App Store or Google Play notifications, or your own billing, the server sends them after it saves the new state. Never send them from the client.
 - Do not rename, move or delete a `track` call without checking that the event still fires (skill `whisperr-keep-in-sync`).

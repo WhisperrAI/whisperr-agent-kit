@@ -13,9 +13,9 @@ The webhook matches an Adapty customer to a Whisperr user by the Adapty
 customer user id. So the id must be the same id that you pass to
 `whisperr.identify(userId)`.
 
-Adapty is the source of membership facts (start, renewal, payment failure,
-cancellation, expiry). Do not add client purchase events such as
-`subscription_started` for these facts.
+Adapty is the source of trial and membership facts (start, renewal,
+payment failure, cancellation, expiry). Send no `subscription_*` or `trial_*`
+event from the app **or its server**: each fact would count twice.
 
 ## Apps with login
 
