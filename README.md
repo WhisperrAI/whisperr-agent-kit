@@ -9,7 +9,7 @@ server and gives it three skills:
 
 | Skill | What it does |
 |---|---|
-| `whisperr-install` | Sets up Whisperr in one go: maps your app, reports its business type, reads the full event plan, installs the latest SDK, wires identify/reset, events, properties, consent, push and billing, builds before and after (no new errors), registers the events, and checks the install with the server. It reports `verified` only when the server has seen real events. |
+| `whisperr-install` | Sets up Whisperr in one go: finds the moments that matter in your existing analytics and code, matches them to the full event plan, installs the latest SDK, wires identify/reset, events, properties, consent, push and billing, builds before and after (no new errors), registers the events, and checks the install with the server. It reports `verified` only when the server has seen real events. |
 | `whisperr-insights` | Answers retention questions ("how many users are at risk, and why?") from your live Whisperr data. Changes apply when you ask; risky ones (real sends, deletions, revocations, team changes) wait for your yes in the chat. |
 | `whisperr-keep-in-sync` | Checks every code change that touches tracked events, so a refactor does not silently stop an event, and adds or retires events after an install (retiring needs your confirmation). |
 

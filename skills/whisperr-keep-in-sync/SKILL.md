@@ -23,7 +23,8 @@ touches tracked code.
    - `identify` still runs after sign-up, after login, and on every app
      start when a user is signed in, with the same stable user id. Traits
      stay within `first_name`, `app_language`, `is_subscriber`,
-     `subscription_price`, `subscription_currency` and `plan_period`.
+     `subscription_price`, `subscription_currency`, `plan_period` and
+     lasting facts of this app (plan, goal), never sensitive data.
      The email still carries `emailOptedIn` with the user's own answer when
      the app asks for email permission, and no flag when it does not ask.
      Never `emailOptedIn: true` for a user who did not agree. No phone
@@ -74,7 +75,7 @@ action at its success path, with typed properties.
    that would carry sensitive data. Never track in render or on a button
    tap, never add heartbeats.
 3. Register the new codes with `register_events`, or in a new draft when the
-   server does not have it (step 5 of the `whisperr-install` skill). A commit adds to the registry. This needs
+   server does not have it (phase 4 of the `whisperr-install` skill). A commit adds to the registry. This needs
    `install:write`. An install token can commit more than once until it
    expires. Without `install:write`, the user registers the events in the
    Whisperr dashboard. Steps 4 and 5 also need a workspace owner or admin;
