@@ -89,7 +89,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "0.8.0: the install skill is shorter and follows the grouped work order, one-call event registration and the wiring checklist; Superwall and Adapty apps no longer get a rule that reports subscription events twice. 0.7.1: mcp.json declares the ChatGPT sign-in settings (a client metadata document, with data:read, install:write and changes:propose requested on every connection), alongside server fixes so that ChatGPT and directory reviewers can complete sign-in. 0.7.0: an install ends with complete_integration, and the server checks it before calling the install finished."
+        "release_notes": "0.8.0: the plugin connects to https://mcp.whisperr.net/plugin, with 41 tools for the three skills (you sign in again once); the install skill is shorter and follows the grouped work order, one-call event registration and the wiring checklist; Superwall and Adapty apps no longer get a rule that reports subscription events twice. 0.7.1: mcp.json declares the ChatGPT sign-in settings (a client metadata document, with data:read, install:write and changes:propose requested on every connection), alongside server fixes so that ChatGPT and directory reviewers can complete sign-in. 0.7.0: an install ends with complete_integration, and the server checks it before calling the install finished."
       }
     }
   }

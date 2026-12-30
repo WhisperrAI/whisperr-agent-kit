@@ -52,6 +52,6 @@ names in Superwall attributes for Whisperr.
 
 ## Check
 
-After a sandbox purchase, the Whisperr tool `get_superwall_status` shows
+After a sandbox purchase, the Whisperr tool `get_superwall_status` (on `/mcp`) shows
 the first event and the share of Superwall customers matched to Whisperr
 users.

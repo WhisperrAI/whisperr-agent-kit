@@ -21,20 +21,22 @@ MCP servers (Streamable HTTP, OAuth 2.1):
 
 | URL | Tools | Use it for |
 |---|---|---|
-| `https://mcp.whisperr.net/mcp` | All tools: install, data and workspace changes | The plugin. `whisperr-insights` needs it |
-| `https://mcp.whisperr.net/install` | 38 install tools | Setup in a coding agent, without the plugin |
+| `https://mcp.whisperr.net/plugin` | 41 tools for the three skills | The plugin, and most clients |
+| `https://mcp.whisperr.net/install` | 39 install tools | Coding agents that only set up Whisperr, and runs without a browser |
+| `https://mcp.whisperr.net/mcp` | Every tool | Full workspace administration |
 
 The first tool call opens a browser sign-in. You pick your Whisperr app and
-approve scopes: `data:read`, `install:write` (owners and admins) and
-`changes:propose` (make workspace changes; `/mcp` only). You need a Whisperr
-account.
+approve scopes: `data:read`, `install:write` and `changes:propose` (make
+workspace changes; not on `/install`). `/plugin` asks for all three, so an owner
+or admin must approve it. Each URL has its own sign-in: when you change the URL,
+you sign in again. You need a Whisperr account.
 
-**Setup only?** Every "MCP server only" command below also works with
-`https://mcp.whisperr.net/install`. A ready config for Claude Code and clients
-that read the same format is
+**Setup only, or full administration?** Every "MCP server only" command below
+also works with `/install` or `/mcp` in place of `/plugin`. A ready setup-only
+config for Claude Code and clients that read the same format is
 [`snippets/install.mcp.json`](snippets/install.mcp.json): save it as
-`.mcp.json` in your repository. Do not add it next to the plugin: `/mcp`
-already has the install tools.
+`.mcp.json` in your repository. Do not add it next to the plugin:
+`/plugin` already has the setup tools.
 
 ## Install
 
@@ -58,14 +60,14 @@ Restart the session, run `/mcp`, select `whisperr` and sign in. Then ask:
 "Install Whisperr in this app."
 
 MCP server only (no skills):
-`claude mcp add --transport http whisperr https://mcp.whisperr.net/mcp`
+`claude mcp add --transport http whisperr https://mcp.whisperr.net/plugin`
 
 ### Cursor
 
-[![Add Whisperr MCP server to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=whisperr&config=eyJ1cmwiOiJodHRwczovL21jcC53aGlzcGVyci5uZXQvbWNwIn0%3D)
+[![Add Whisperr MCP server to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=whisperr&config=eyJ1cmwiOiJodHRwczovL21jcC53aGlzcGVyci5uZXQvcGx1Z2luIn0%3D)
 
 Deeplink (paste into a browser):
-`cursor://anysphere.cursor-deeplink/mcp/install?name=whisperr&config=eyJ1cmwiOiJodHRwczovL21jcC53aGlzcGVyci5uZXQvbWNwIn0=`
+`cursor://anysphere.cursor-deeplink/mcp/install?name=whisperr&config=eyJ1cmwiOiJodHRwczovL21jcC53aGlzcGVyci5uZXQvcGx1Z2luIn0=`
 
 For the skills and the rule, copy [`rules/whisperr.mdc`](rules/whisperr.mdc)
 to `.cursor/rules/whisperr.mdc` and the [`skills/`](skills/) folders to
@@ -74,12 +76,12 @@ available from the Cursor Marketplace after review.
 
 ### VS Code (GitHub Copilot agent mode)
 
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Whisperr-0098FF)](https://vscode.dev/redirect/mcp/install?name=whisperr&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.whisperr.net%2Fmcp%22%7D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Whisperr-0098FF)](https://vscode.dev/redirect/mcp/install?name=whisperr&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.whisperr.net%2Fplugin%22%7D)
 
 Or from your shell:
 
 ```bash
-code --add-mcp '{"name":"whisperr","type":"http","url":"https://mcp.whisperr.net/mcp"}'
+code --add-mcp '{"name":"whisperr","type":"http","url":"https://mcp.whisperr.net/plugin"}'
 ```
 
 ### Codex and ChatGPT
@@ -94,12 +96,12 @@ codex plugin add whisperr@whisperr
 MCP server only:
 
 ```bash
-codex mcp add whisperr --url https://mcp.whisperr.net/mcp
+codex mcp add whisperr --url https://mcp.whisperr.net/plugin
 codex mcp login whisperr
 ```
 
 ChatGPT and the Codex app: install **Whisperr** from the plugin directory
-after it is listed. Until then, add `https://mcp.whisperr.net/mcp` as a
+after it is listed. Until then, add `https://mcp.whisperr.net/plugin` as a
 custom MCP connection in ChatGPT developer mode.
 
 ### Grok Build and Grok Bot
@@ -108,11 +110,11 @@ Grok Build reads Claude Code plugins, skills and `.mcp.json` files, so an
 install made for Claude Code also works there. MCP server only:
 
 ```bash
-grok mcp add --transport http whisperr https://mcp.whisperr.net/mcp
+grok mcp add --transport http whisperr https://mcp.whisperr.net/plugin
 ```
 
 Grok Bot: under **Connect apps**, choose **Add a custom connector**, type
-**Remote HTTPS**, and enter `https://mcp.whisperr.net/mcp`. Then sign in from
+**Remote HTTPS**, and enter `https://mcp.whisperr.net/plugin`. Then sign in from
 the **Connect** card.
 
 ### Windsurf (Devin Desktop)
@@ -120,7 +122,7 @@ the **Connect** card.
 Devin Local agent:
 
 ```bash
-devin mcp add whisperr https://mcp.whisperr.net/mcp
+devin mcp add whisperr https://mcp.whisperr.net/plugin
 ```
 
 Legacy Cascade agent: add this to `mcp_config.json`
@@ -130,7 +132,7 @@ Legacy Cascade agent: add this to `mcp_config.json`
 ```json
 {
   "mcpServers": {
-    "whisperr": { "serverUrl": "https://mcp.whisperr.net/mcp" }
+    "whisperr": { "serverUrl": "https://mcp.whisperr.net/plugin" }
   }
 }
 ```
@@ -161,7 +163,7 @@ The plugin's own MCP config stays on the browser sign-in.
 ```json
 {
   "mcpServers": {
-    "whisperr": { "type": "http", "url": "https://mcp.whisperr.net/mcp" }
+    "whisperr": { "type": "http", "url": "https://mcp.whisperr.net/plugin" }
   }
 }
 ```
@@ -190,7 +192,7 @@ key variable. The `whisperr-install` skill offers to do this for you.
   the commands that the skills describe (package install, build, analyze), in
   your terminal, with your approval settings.
 - The only network destination the kit configures is the Whisperr MCP server
-  `mcp.whisperr.net` (`/mcp`, or `/install` for setup only), operated by
+  `mcp.whisperr.net` (`/plugin`, or `/install` and `/mcp` when you choose them), operated by
   Whisperr. It uses your browser sign-in, or the install token you create. Your agent sends it
   tool arguments: event definitions (code, name, property schema), synthetic
   test events, deployment identifiers such as a commit SHA, and your
@@ -226,7 +228,7 @@ https://whisperr.net/terms/ · Security: https://whisperr.net/security/
 | `.agents/plugins/marketplace.json` | Codex repo marketplace |
 | `skills/` | The three skills (shared by every agent) |
 | `snippets/` | `AGENTS.md`, `CLAUDE.md` and Windsurf blocks, copy-prompt fallback, `install.mcp.json` (setup-only MCP config) |
-| `registry/server.json` | Official MCP Registry entry `net.whisperr/whisperr` (`/mcp` and `/install`) |
+| `registry/server.json` | Official MCP Registry entry `net.whisperr/whisperr` (`/plugin`, `/install` and `/mcp`) |
 | `scripts/validate.py` | Manifest, schema and skill checks (CI) |
 | `scripts/build-openai-zip.sh` | Builds `dist/whisperr-openai-plugin.zip` for the OpenAI plugin portal |
 | `REVIEWER-NOTES.md` | Test-account text for the OpenAI portal's Review details (not in the ZIP) |

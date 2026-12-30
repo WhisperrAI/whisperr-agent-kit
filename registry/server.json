@@ -24,11 +24,15 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.whisperr.net/mcp"
+      "url": "https://mcp.whisperr.net/plugin"
     },
     {
       "type": "streamable-http",
       "url": "https://mcp.whisperr.net/install"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.whisperr.net/mcp"
     }
   ]
 }

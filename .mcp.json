@@ -2,7 +2,7 @@
   "mcpServers": {
     "whisperr": {
       "type": "http",
-      "url": "https://mcp.whisperr.net/mcp"
+      "url": "https://mcp.whisperr.net/plugin"
     }
   }
 }

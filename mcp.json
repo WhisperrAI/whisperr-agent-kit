@@ -3,7 +3,7 @@
   "mcpServers": {
     "whisperr": {
       "type": "streamable-http",
-      "url": "https://mcp.whisperr.net/mcp",
+      "url": "https://mcp.whisperr.net/plugin",
       "extensions": {
         "com.openai": {
           "auth": {

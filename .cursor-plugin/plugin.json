@@ -14,7 +14,7 @@
   "rules": "./rules/",
   "mcpServers": {
     "whisperr": {
-      "url": "https://mcp.whisperr.net/mcp"
+      "url": "https://mcp.whisperr.net/plugin"
     }
   }
 }

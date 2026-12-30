@@ -5,7 +5,7 @@ when you do not want to connect one: Lovable, Bolt, Replit, Rork, v0 and
 similar tools.
 
 If your tool accepts a custom MCP server, connect
-`https://mcp.whisperr.net/install` instead (38 install tools, browser
+`https://mcp.whisperr.net/install` instead (39 install tools, browser
 sign-in). The agent then reads the plan, registers the events and checks the
 install by itself. With this prompt alone it cannot do those steps: finish
 **Connect** on the dashboard **Home**.

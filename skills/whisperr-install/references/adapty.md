@@ -41,5 +41,5 @@ attribute.
 ## Check
 
 After the user saves the webhook in Adapty, the Whisperr tool
-`get_adapty_status` shows Adapty's URL check, the last events and the share
+`get_adapty_status` (on `/mcp`) shows Adapty's URL check, the last events and the share
 of Adapty customers matched to Whisperr users.

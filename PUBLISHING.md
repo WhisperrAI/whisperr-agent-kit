@@ -8,7 +8,7 @@ docs on 2026-10-05 (Grok: 2026-12-30); states updated 2026-12-30. "Owner" marks 
 
 | # | Item | Owner | State |
 |---|---|---|---|
-| 0.1 | `https://mcp.whisperr.net/mcp` answers over HTTPS: `401` with `WWW-Authenticate: Bearer resource_metadata=…` when unauthenticated; OAuth 2.1 with CIMD and DCR; scopes `data:read`, `install:write`, `changes:propose`, `offline_access` | eng | Live |
+| 0.1 | `https://mcp.whisperr.net/plugin` answers over HTTPS: `401` with `WWW-Authenticate: Bearer resource_metadata=…` when unauthenticated; OAuth 2.1 with CIMD and DCR; scopes `data:read`, `install:write`, `changes:propose`, `offline_access` | eng | **Open.** `/plugin` returned 404 on 2026-12-30; it ships with whisperr-go #1109. Do not merge or release this kit version before it answers `401`: the plugin would not connect. `/mcp` and `/install` are live |
 | 0.2 | Every tool has `title` and `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint` | eng | Present on every tool. Some `idempotentHint` and `destructiveHint` values are wrong; see 0.9 |
 | 0.3 | Privacy policy `https://whisperr.net/privacy/` | George | Live (v1.0, 2026-10-05) |
 | 0.4 | Terms `https://whisperr.net/terms/` | George | Live |
@@ -16,7 +16,7 @@ docs on 2026-10-05 (Grok: 2026-12-30); states updated 2026-12-30. "Owner" marks 
 | 0.6 | Demo workspace "Whisperr Demo" with sample data; email + password login; no MFA, no email code, no magic link | George | Open |
 | 0.7 | Video walkthrough of the 5 positive test cases (needed by OpenAI): `https://whisperr.net/review/whisperr-plugin-demo.mp4`, set as `review.demo_recording_url` in `plugin.json` | George | Live (200, checked 2026-12-30) |
 | 0.8 | Self-test the server as a custom connector in Claude, ChatGPT developer mode, Claude Code, Codex, Cursor, Grok Build and Grok Bot; run every test case. In Cursor, confirm that OAuth accepts its redirect URI | eng + George | Open |
-| 0.9 | The live server has `register_events` and the `wiring` field of `complete_integration`, and tool hints and descriptions pass each directory's rules (whisperr-go MCP overhaul) | eng | Open. The skill also works without them |
+| 0.9 | The live server has `register_events` with `dry_run`, the four `wiring` statuses, and tool hints and descriptions that pass each directory's rules (whisperr-go #1109) | eng | Open |
 
 ## 1. Claude: connector + plugin (Anthropic directory)
 
@@ -24,9 +24,11 @@ Docs: https://claude.com/docs/plugins/submit ·
 https://claude.com/docs/plugins/pre-submission-checklist ·
 https://claude.com/docs/connectors/building/submission
 
-The plugin and the connector use `/mcp`: `whisperr-insights` needs its data
-tools, and OpenAI connects one MCP server per plugin. `/install` is listed in
-the MCP Registry and in the docs, not as a second directory listing.
+The plugin and the connector use `/plugin` in every directory: 41 tools that
+cover the three skills and the OpenAI review cases. `/install` (setup only) and
+`/mcp` (every tool) are in the MCP Registry and the docs, not in a second
+directory listing. The reviewer account must be an owner or admin: `/plugin`
+asks for all three scopes.
 
 Anthropic asks for both: the remote MCP server as a **connector**, and this
 repo as a **plugin bundle**.
@@ -38,7 +40,7 @@ repo as a **plugin bundle**.
    (Claude Code 2.1.281 or later; older versions warn on the directory
    listing fields).
 3. **George — connector:** https://claude.ai/directory/manage → **Submit
-   new** → **MCP connector**. URL `https://mcp.whisperr.net/mcp`; auth
+   new** → **MCP connector**. URL `https://mcp.whisperr.net/plugin`; auth
    OAuth (CIMD/DCR); name Whisperr; icon `assets/logo.png`; docs
    `https://docs.whisperr.net/agents/`; privacy `https://whisperr.net/privacy/`;
    support (0.5); 3+ example prompts (use the positive cases in
@@ -153,15 +155,15 @@ it is not there, ask the marketplace team in the same submission. **eng**
 tests it first as a custom connector:
 
 1. Under **Connect apps**, choose **Add a custom connector** → **Remote
-   HTTPS** → `https://mcp.whisperr.net/mcp`. Sign in from the **Connect** card.
+   HTTPS** → `https://mcp.whisperr.net/plugin`. Sign in from the **Connect** card.
 2. Run the test cases from `plugin.json`. Risky changes must show an approval
    card (elicitation).
 3. Grok Bot does not show MCP prompts, so the skills carry the workflow.
 
 ## 5. Official MCP Registry (`net.whisperr/whisperr`)
 
-**2.0.0 is published and active (2026-10-05). 2.1.0 is ready to publish:** it
-adds the `/install` remote. Clients that take the first remote still get `/mcp`. The namespace is proven with the DNS TXT record
+**2.0.0 is published and active (2026-10-05).** 2.1.0 lists `/plugin` first, then
+`/install` and `/mcp`. Publish it only after `/plugin` is live (0.1). The namespace is proven with the DNS TXT record
 `v=MCPv1; k=ed25519; p=FqPSEDDJMimZd8suHKCtWNPVZv30FHcUmYGe7nyKDh0=` on the
 apex `whisperr.net`. The Ed25519 private key is on George's Mac at
 `~/.config/whisperr/mcp-registry/key.pem` (mode 600, never commit it).

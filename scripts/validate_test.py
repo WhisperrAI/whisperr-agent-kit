@@ -10,7 +10,7 @@ from validate import (
     without_server_extensions,
 )
 
-URL = "https://mcp.whisperr.net/mcp"
+URL = "https://mcp.whisperr.net/plugin"
 
 
 def server(auth):

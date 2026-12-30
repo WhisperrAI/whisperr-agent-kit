@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MCP_URL = "https://mcp.whisperr.net/mcp"
+PLUGIN_URL = "https://mcp.whisperr.net/plugin"
 INSTALL_URL = "https://mcp.whisperr.net/install"
 NAME = "whisperr"
 SKIP_DIRS = {".git", "node_modules", "dist"}
@@ -259,21 +260,21 @@ def check_manifests() -> None:
     if not any(e.get("name") == NAME and e.get("source") in ("./", ".") for e in entries):
         err(".claude-plugin/marketplace.json: needs entry 'whisperr' with source './'")
 
-    # MCP configs point at one URL.
+    # The plugin configs point at /plugin; the registry lists every endpoint.
     srv = claude_mcp.get("mcpServers", {}).get(NAME, {})
-    if srv != {"type": "http", "url": MCP_URL}:
-        err(f".mcp.json: whisperr must be {{type: http, url: {MCP_URL}}}, got {srv}")
+    if srv != {"type": "http", "url": PLUGIN_URL}:
+        err(f".mcp.json: whisperr must be {{type: http, url: {PLUGIN_URL}}}, got {srv}")
     srv = portable_mcp.get("mcpServers", {}).get(NAME, {})
-    if srv.get("type") != "streamable-http" or srv.get("url") != MCP_URL:
-        err(f"mcp.json: whisperr must be streamable-http {MCP_URL}")
+    if srv.get("type") != "streamable-http" or srv.get("url") != PLUGIN_URL:
+        err(f"mcp.json: whisperr must be streamable-http {PLUGIN_URL}")
     for finding in openai_auth_findings(srv):
         err(f"mcp.json whisperr: {finding}")
     srv = cursor.get("mcpServers", {}).get(NAME, {})
-    if srv.get("url") != MCP_URL:
-        err(f".cursor-plugin/plugin.json: mcpServers.whisperr.url must be {MCP_URL}")
+    if srv.get("url") != PLUGIN_URL:
+        err(f".cursor-plugin/plugin.json: mcpServers.whisperr.url must be {PLUGIN_URL}")
     remotes = server.get("remotes", [])
-    if remotes != [{"type": "streamable-http", "url": url} for url in (MCP_URL, INSTALL_URL)]:
-        err(f"registry/server.json: remotes must be streamable-http {MCP_URL}, then {INSTALL_URL}")
+    if remotes != [{"type": "streamable-http", "url": url} for url in (PLUGIN_URL, INSTALL_URL, MCP_URL)]:
+        err(f"registry/server.json: remotes must be streamable-http {PLUGIN_URL}, {INSTALL_URL}, {MCP_URL}, in this order")
     install_mcp = load_json("snippets/install.mcp.json") or {}
     if install_mcp.get("mcpServers") != {NAME: {"type": "http", "url": INSTALL_URL}}:
         err(f"snippets/install.mcp.json: must hold only whisperr as {{type: http, url: {INSTALL_URL}}}")

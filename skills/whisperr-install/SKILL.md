@@ -15,7 +15,7 @@ A few events and a green build are not an install.
 If you cannot read and edit the app's code (ChatGPT, Claude.ai), do **not**
 simulate an install or register generic events. Instead:
 
-1. Read `get_install_coverage`, `get_event_gaps` and `get_required_events`.
+1. Read `get_setup_status`, `get_event_gaps` and `get_required_events`.
 2. Tell the user the top missing moments and why each one matters.
 3. Write a short prompt for a coding agent in the repository: connect to
    `https://mcp.whisperr.net/install`, install Whisperr with this workflow, the
@@ -44,10 +44,10 @@ simulate an install or register generic events. Instead:
 
 ## Connect
 
-Use the `whisperr` MCP server. For an install, connect to
-`https://mcp.whisperr.net/install`: 38 focused tools. Use
-`https://mcp.whisperr.net/mcp` when the user also wants data or workspace
-changes. It has the install tools too: do not reconnect if it is there.
+Use the `whisperr` MCP server that is already connected: the plugin's
+`https://mcp.whisperr.net/plugin` has every tool this skill needs. With no
+server, or without a browser, connect to `https://mcp.whisperr.net/install`
+(setup tools only). `https://mcp.whisperr.net/mcp` is for full administration.
 Sign-in opens a browser. Writes need an owner or admin (`install:write`).
 
 - **No browser:** use `WHISPERR_INSTALL_TOKEN` ([headless.md](references/headless.md)).
@@ -157,14 +157,15 @@ reference: [swift](references/swift.md), [react-native](references/react-native.
 - **Automatic events** (`app_opened` and others the playbook lists): never
   `track()` them. Register one only if a gap asks for it.
 - **Catalog.** If a backend sells products, courses or content, follow
-  `get_catalog_integration_guide`.
+  `get_catalog_integration_guide`. A feed is registered on `/install` or `/mcp`.
 
 Run the baseline command again and fix every new error or warning.
 
 **Register.** Call `register_events` once with every new event: `code`, `name`,
 `slot`, `side`, `payload_schema`, `sample_properties` (synthetic, same names as
-the call site) and `absent_properties`. Fix what is in `failed` and send those
-again. If the tool is missing: `prepare_code_source` →
+the call site) and `absent_properties`. For a batch, run it once with
+`dry_run: true` first, and fix `failed`, `missing_properties` and the
+`open_gaps` this app has before you commit. If the tool is missing: `prepare_code_source` →
 `create_registration_draft` → `begin_registration_validation` →
 `submit_isolated_test_events` → `commit_registration`.
 
@@ -177,12 +178,12 @@ Call `complete_integration` with `publishable_key`, `revision_id`, your own
 `billing_source`. Example: `"identify_login": {"status": "wired", "evidence":
 "src/auth/login.ts:31"}`.
 
-| Status | Use it when | Evidence | If the tool does not accept it |
-|---|---|---|---|
-| `wired` | you added it | `file:line` | |
-| `already_present` | it was there and is correct | `file:line` | send `wired` |
-| `not_in_app` | the app has no such thing | what you checked | |
-| `external_dependency` | another repository or system must do it | which one | leave the key out and tell the user |
+| Status | Use it when | Evidence |
+|---|---|---|
+| `wired` | you added it | `file:line` |
+| `already_present` | it was there and is correct | `file:line` |
+| `not_in_app` | the app has no such thing | what you checked |
+| `external_dependency` | another repository or system must do it | which one; tell the user too |
 
 Act on `status`, and fix any `warnings` that are true:
 
