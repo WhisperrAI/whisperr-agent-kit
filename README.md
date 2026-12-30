@@ -10,7 +10,7 @@ server and gives it three skills:
 | Skill | What it does |
 |---|---|
 | `whisperr-install` | Sets up Whisperr in one go: finds the moments that matter in your existing analytics and code, matches them to the full event plan, installs the latest SDK, wires identify/reset, events, properties, consent, push and billing, builds before and after (no new errors), registers the events, and checks the install with the server. It reports `verified` only when the server has seen real events. |
-| `whisperr-insights` | Answers retention questions ("how many users are at risk, and why?") from your live Whisperr data. Changes apply when you ask; risky ones, such as resuming an intervention or retiring an event, wait for your yes in the chat. Test sends, bulk deletes and team changes are not in the plugin. |
+| `whisperr-insights` | Answers retention questions ("how many users are at risk, and why?") from your live Whisperr data. Changes, such as pausing or resuming an intervention, apply when you ask. Retiring an event waits for your confirmation in the chat. Test sends, bulk deletes and team changes are not in the plugin. |
 | `whisperr-keep-in-sync` | Checks every code change that touches tracked events, so a refactor does not silently stop an event, and adds or retires events after an install (retiring needs your confirmation). |
 
 Supported stacks: Swift/iOS, React Native/Expo, Flutter, web (React,
@@ -201,10 +201,9 @@ key variable. The `whisperr-install` skill offers to do this for you.
   tokens), provider credentials or existing server keys. The app's
   publishable key (`wpk_…`) is public by design and can be read, and a key or
   install token the agent creates is shown to that agent once. Changes to your workspace apply when the
-  agent calls the tool. Risky ones, such as resuming an intervention or retiring an event, run
-  only after an owner or admin confirms the exact summary in the agent. Test
-  sends, bulk deletes and team changes are only on `/mcp`, with the same
-  confirmation for risky ones.
+  agent calls the tool. Pausing or resuming an intervention applies when
+  you ask. Retiring an event waits for your confirmation in the chat. Test
+  sends, bulk deletes and team changes are only on `/mcp`.
 - The skills tell your agent to send `first_name` as the only name trait and
   to send email and phone only as channels. When your app asks users
   whether it may email them, the agent passes their answer as
