@@ -9,7 +9,7 @@ server and gives it three skills:
 
 | Skill | What it does |
 |---|---|
-| `whisperr-install` | Follows the Whisperr integration playbook: detects your stack, installs the Whisperr SDK at the latest version, adds init, identify/reset, push tokens, push-open tracking and RevenueCat, Superwall or Adapty linking with Whisperr's privacy rules, wires your required events, builds before and after (no new errors), registers new events, then waits until real events arrive. |
+| `whisperr-install` | Sets up Whisperr in one go: maps your app, reports its business type, reads the full event plan, installs the latest SDK, wires identify/reset, events, properties, consent, push and billing, builds before and after (no new errors), registers the events, and checks the install with the server. It reports `verified` only when the server has seen real events. |
 | `whisperr-insights` | Answers retention questions ("how many users are at risk, and why?") from your live Whisperr data. Changes apply when you ask; risky ones (real sends, deletions, revocations, team changes) wait for your yes in the chat. |
 | `whisperr-keep-in-sync` | Checks every code change that touches tracked events, so a refactor does not silently stop an event, and adds or retires events after an install (retiring needs your confirmation). |
 
@@ -17,10 +17,24 @@ Supported stacks: Swift/iOS, React Native/Expo, Flutter, web (React,
 Next.js, any JS app) and Node. Python, PHP and .NET follow the
 [docs](https://docs.whisperr.net/).
 
-MCP server: `https://mcp.whisperr.net/mcp` (Streamable HTTP, OAuth 2.1).
+MCP servers (Streamable HTTP, OAuth 2.1):
+
+| URL | Tools | Use it for |
+|---|---|---|
+| `https://mcp.whisperr.net/mcp` | All tools: install, data and workspace changes | The plugin. `whisperr-insights` needs it |
+| `https://mcp.whisperr.net/install` | 38 install tools | Setup in a coding agent, without the plugin |
+
 The first tool call opens a browser sign-in. You pick your Whisperr app and
 approve scopes: `data:read`, `install:write` (owners and admins) and
-`changes:propose` (make workspace changes). You need a Whisperr account.
+`changes:propose` (make workspace changes; `/mcp` only). You need a Whisperr
+account.
+
+**Setup only?** Every "MCP server only" command below also works with
+`https://mcp.whisperr.net/install`. A ready config for Claude Code and clients
+that read the same format is
+[`snippets/install.mcp.json`](snippets/install.mcp.json): save it as
+`.mcp.json` in your repository. Do not add it next to the plugin: `/mcp`
+already has the install tools.
 
 ## Install
 
@@ -87,6 +101,19 @@ codex mcp login whisperr
 ChatGPT and the Codex app: install **Whisperr** from the plugin directory
 after it is listed. Until then, add `https://mcp.whisperr.net/mcp` as a
 custom MCP connection in ChatGPT developer mode.
+
+### Grok Build and Grok Bot
+
+Grok Build reads Claude Code plugins, skills and `.mcp.json` files, so an
+install made for Claude Code also works there. MCP server only:
+
+```bash
+grok mcp add --transport http whisperr https://mcp.whisperr.net/mcp
+```
+
+Grok Bot: under **Connect apps**, choose **Add a custom connector**, type
+**Remote HTTPS**, and enter `https://mcp.whisperr.net/mcp`. Then sign in from
+the **Connect** card.
 
 ### Windsurf (Devin Desktop)
 
@@ -163,7 +190,8 @@ key variable. The `whisperr-install` skill offers to do this for you.
   the commands that the skills describe (package install, build, analyze), in
   your terminal, with your approval settings.
 - The only network destination the kit configures is the Whisperr MCP server
-  `https://mcp.whisperr.net/mcp`, operated by Whisperr. Your agent sends it
+  `mcp.whisperr.net` (`/mcp`, or `/install` for setup only), operated by
+  Whisperr. It uses your browser sign-in, or the install token you create. Your agent sends it
   tool arguments: event definitions (code, name, property schema), synthetic
   test events, deployment identifiers such as a commit SHA, and your
   questions about your data.
@@ -197,8 +225,8 @@ https://whisperr.net/terms/ · Security: https://whisperr.net/security/
 | `plugin.json`, `mcp.json` | Portable [Agent Plugins](https://agent-plugins.org) package, with the OpenAI listing under `extensions.com.openai` (ChatGPT and Codex) |
 | `.agents/plugins/marketplace.json` | Codex repo marketplace |
 | `skills/` | The three skills (shared by every agent) |
-| `snippets/` | `AGENTS.md`, `CLAUDE.md` and Windsurf blocks, copy-prompt fallback |
-| `registry/server.json` | Official MCP Registry entry `net.whisperr/whisperr` |
+| `snippets/` | `AGENTS.md`, `CLAUDE.md` and Windsurf blocks, copy-prompt fallback, `install.mcp.json` (setup-only MCP config) |
+| `registry/server.json` | Official MCP Registry entry `net.whisperr/whisperr` (`/mcp` and `/install`) |
 | `scripts/validate.py` | Manifest, schema and skill checks (CI) |
 | `scripts/build-openai-zip.sh` | Builds `dist/whisperr-openai-plugin.zip` for the OpenAI plugin portal |
 | `REVIEWER-NOTES.md` | Test-account text for the OpenAI portal's Review details (not in the ZIP) |
@@ -231,6 +259,12 @@ workflow attaches the OpenAI ZIP to the GitHub release.
   https://cursor.com/docs/mcp/install-links
 - VS Code MCP install URLs:
   https://code.visualstudio.com/api/extension-guides/ai/mcp
+- Grok Build and Grok Bot (checked 2026-12-30):
+  https://docs.grok.com/build/features/skills-plugins-marketplaces.md ·
+  https://docs.grok.com/build/features/mcp-servers.md ·
+  https://docs.grok.com/build/agents-window/reference/plugins.md ·
+  https://docs.grok.com/grok-bot/mcp.md ·
+  https://github.com/xai-org/plugin-marketplace
 - OpenAI plugins (ChatGPT and Codex):
   https://developers.openai.com/plugins/build/plugins ·
   https://developers.openai.com/plugins/deploy/submission ·

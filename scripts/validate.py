@@ -4,7 +4,8 @@
 Checks JSON syntax, the vendored JSON schemas (Agent Plugins 1.0.0 and
 MCP Registry server.json), skill and rule front matter, cross-file
 consistency (name, version, MCP URL), OpenAI listing limits and MCP auth
-settings, the Claude directory file rules, and that skill text names no
+settings, the Claude directory file rules, the install skill's length and
+required tool names, and that skill text names no
 literal Whisperr SDK version. Exit code 1 on any error.
 
 Usage: python3 scripts/validate.py [--require-schema]
@@ -20,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MCP_URL = "https://mcp.whisperr.net/mcp"
+INSTALL_URL = "https://mcp.whisperr.net/install"
 NAME = "whisperr"
 SKIP_DIRS = {".git", "node_modules", "dist"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
@@ -270,8 +272,11 @@ def check_manifests() -> None:
     if srv.get("url") != MCP_URL:
         err(f".cursor-plugin/plugin.json: mcpServers.whisperr.url must be {MCP_URL}")
     remotes = server.get("remotes", [])
-    if remotes != [{"type": "streamable-http", "url": MCP_URL}]:
-        err(f"registry/server.json: remotes must be one streamable-http {MCP_URL}")
+    if remotes != [{"type": "streamable-http", "url": url} for url in (MCP_URL, INSTALL_URL)]:
+        err(f"registry/server.json: remotes must be streamable-http {MCP_URL}, then {INSTALL_URL}")
+    install_mcp = load_json("snippets/install.mcp.json") or {}
+    if install_mcp.get("mcpServers") != {NAME: {"type": "http", "url": INSTALL_URL}}:
+        err(f"snippets/install.mcp.json: must hold only whisperr as {{type: http, url: {INSTALL_URL}}}")
     if server.get("name") != "net.whisperr/whisperr":
         err("registry/server.json: name must be net.whisperr/whisperr")
 
@@ -346,6 +351,32 @@ def check_directory_files() -> None:
         err("LICENSE missing")
 
 
+# The install skill stays short: the server supplies the detail. It must still
+# name each server tool and field that a complete install depends on.
+INSTALL_SKILL = "skills/whisperr-install/SKILL.md"
+INSTALL_SKILL_MAX_CHARS = 14_000
+INSTALL_SKILL_TERMS = (
+    "report_business_classification", "get_required_events", "get_event_guide", "register_events",
+    "complete_integration", "get_event_check", "absent_properties", "wiring",
+)
+
+
+def install_skill_findings(text: str) -> list[str]:
+    """Problems with the install skill's length and required server terms."""
+    out = []
+    if len(text) > INSTALL_SKILL_MAX_CHARS:
+        out.append(f"{len(text)} chars (limit {INSTALL_SKILL_MAX_CHARS})")
+    out += [f"must mention `{term}`" for term in INSTALL_SKILL_TERMS if not re.search(rf"\b{term}\b", text)]
+    return out
+
+
+def check_install_skill() -> None:
+    path = ROOT / INSTALL_SKILL
+    if path.is_file():  # check_skills reports a missing skill
+        for finding in install_skill_findings(path.read_text(encoding="utf-8")):
+            err(f"{INSTALL_SKILL}: {finding}")
+
+
 # Skill text says "install the latest version" and links the version manifest
 # (https://docs.whisperr.net/sdk-versions.json). A version typed into the text
 # goes stale, or names a release that is not published yet.
@@ -395,6 +426,7 @@ def main() -> int:
     schema_check(require)
     check_manifests()
     check_skills(yaml)
+    check_install_skill()
     check_rules(yaml)
     check_directory_files()
     check_no_sdk_versions()

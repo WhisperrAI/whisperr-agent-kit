@@ -151,7 +151,7 @@ whisperr.track(appUserId, "subscription_renewed", {
 - `price` is a number in major units (`9.99`), not cents.
 - Webhooks can arrive twice. Send the event only when the app's own handler
   accepts the webhook as new.
-- Register these events (install skill, step 8) when they are not
+- Register these events (install skill, step 5) when they are not
   registered.
 - Never send these events from the client.
 

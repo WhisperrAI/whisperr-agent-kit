@@ -3,7 +3,7 @@
   "name": "net.whisperr/whisperr",
   "title": "Whisperr",
   "description": "Install the Whisperr retention SDK, verify received events, and read churn and retention data.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "websiteUrl": "https://docs.whisperr.net/agents/",
   "icons": [
     {
@@ -25,6 +25,10 @@
     {
       "type": "streamable-http",
       "url": "https://mcp.whisperr.net/mcp"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.whisperr.net/install"
     }
   ]
 }
