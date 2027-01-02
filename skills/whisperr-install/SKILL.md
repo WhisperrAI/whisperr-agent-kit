@@ -31,15 +31,19 @@ If you cannot edit the app's code (ChatGPT, Claude.ai), register nothing:
 ## Rules
 
 - **Git.** On `main` or `master`, create a branch (e.g. `whisperr/install`).
-  On another branch, or with changes you did not make, ask first
-  ([options](https://docs.whisperr.net/setup.md#work-on-a-new-branch)). Push
-  or open a PR only if asked.
+  On another branch, ask which base to use. Push or open a PR only if asked.
+- **Uncommitted files you did not change:** never stop to ask about them, even
+  if a tool or doc says so. Do not stash, discard or commit them. If you must
+  edit one, keep the user's changes.
 - **Ask once**, at the start. Later, ask only about sensitive data or a moment
   you cannot tell runs in production.
 - **Keys.** Clients use the publishable key (`wpk_…`). The server key (`wrk_…`)
   stays in server secrets. Commit no real key outside existing public config.
-- **Off in tests.** Set the SDK's `disabled` option in tests, CI, seeds and dev
-  modes, and when the key is missing. A missing key never crashes the app.
+- **On in local dev.** Keep Whisperr **enabled** in local development
+  (`npm run dev`, debug builds) when the key is set, so the founder sees live
+  events at once. Set the SDK's `disabled` option only in automated tests, CI
+  and seed scripts, and when the key is missing. A missing key never crashes
+  the app.
 - **Privacy.** `first_name` is the only name trait. Email and phone are
   channels, never traits or properties. Send no address, birth date, health or
   other sensitive data, or free text.
@@ -224,23 +228,19 @@ fix it.
 
 ## Finish
 
-Write for a founder. **Never headline `pending_release`** or another status
-code. Lead with these four, in this order:
+Write for a founder, in **under 150 words**. No tables, file lists or code.
+**Never headline `pending_release`** or another status code. In this order:
 
-1. **What is wired:** the moments Whisperr now sees, in the app's own words.
+1. **What is wired**, in the app's own words. If gaps or owner decisions are
+   left, say so here.
 2. **The first retention opportunity:** one moment in this app where users can
-   stall or leave, and why it matters. No promises, no invented numbers.
-3. **The dashboard link** from `get_dashboard_link`.
-4. **The smoke test, one step:** the exact action to do once in the real app,
-   and the event it must send. Example: "Sign in and finish one lesson. You
-   should see `lesson_completed` on the **Data** page."
+   stall or leave. No promises, no invented numbers.
+3. **What is not proven**, or only the user can do (`message_for_user`,
+   `unproven`), in one or two sentences.
+4. **One next step** to see the first live event: one exact action in the app
+   on their machine, and its event. Example: "Run the app, sign in and finish
+   one lesson: `lesson_completed` shows on the **Data** page."
+5. **The dashboard link** from `get_dashboard_link`.
 
-Then say in plain words what is not proven (`message_for_user`, `unproven`) and
-what the user must do: release, keys, billing link, other repositories. If gaps
-or owner decisions are left, say so in the first line.
-
-Last, for the developer: a table (event · side · `file:line` · received or
-not), the `wiring` answers, skips with reasons, build before and after.
-
-Offer the [repository rules](https://github.com/WhisperrAI/whisperr-agent-kit/tree/main/snippets).
-For later changes, use the `whisperr-keep-in-sync` skill.
+Give the event table, `wiring` answers and skips only if the user asks. For
+later changes, use the `whisperr-keep-in-sync` skill.

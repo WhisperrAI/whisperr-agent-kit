@@ -8,7 +8,9 @@ alwaysApply: false
 
 - Whisperr tracks churn signals. MCP server: `https://mcp.whisperr.net/plugin` (the plugin uses it), or `https://mcp.whisperr.net/install` for setup only.
 - Set up or install Whisperr: call `start_setup` first. Then find the app's key moments in its existing analytics and its domain code, `report_business_classification`, `get_required_events` (conditional items too), `get_event_guide` with `format: "compact"` (again only for `remaining`), wire and build, `register_events` (first with `dry_run: true`, `skipped` and `wiring`, then without `dry_run`), then `complete_integration` with the `wiring` list (`file:line`, or why it is not in this app or this repository). On `blocked`, fix each gap and call it again. On `needs_owner`, stop and tell the user. Check real events once with `get_event_check`; do not poll. Never send fake events and never invent a skip reason.
-- While you work, give the user 3-4 short progress messages in plain English. At the end, lead with what is wired, the first retention opportunity, the dashboard link and a one-step smoke test, never with `pending_release`. Then say what is not proven yet.
+- While you work, give the user 3-4 short progress messages in plain English. At the end, write under 150 words: what is wired, the first retention opportunity, what is not proven yet, one next step to see the first live event, and the dashboard link. Never headline `pending_release`.
+- Keep Whisperr enabled in local development when the key is set. Disable it only in automated tests, CI and seed scripts, and when the key is missing.
+- Never stop to ask about uncommitted files you did not change. Leave them untouched and go on.
 - Stop only the processes you started, by PID. Never run `pkill -f`.
 - Client code uses the publishable key (`wpk_…`) from public config. The server key (`wrk_…`) stays in server secrets.
 - `identify(userId)` after sign-up, after login, and on every app start when a user is signed in (session restore). Use the app's stable user id, never an email or phone.

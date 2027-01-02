@@ -25,7 +25,7 @@ Docs: https://claude.com/docs/plugins/submit ·
 https://claude.com/docs/plugins/pre-submission-checklist ·
 https://claude.com/docs/connectors/building/submission
 
-The plugin and the connector use `/plugin` in every directory: 41 tools that
+The plugin and the connector use `/plugin` in every directory: 42 tools that
 cover the three skills and the OpenAI review cases. `/install` (setup only) and
 `/mcp` (every tool) are in the MCP Registry and the docs, not in a second
 directory listing. The reviewer account must be an owner or admin: `/plugin`
