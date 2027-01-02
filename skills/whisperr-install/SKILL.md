@@ -21,7 +21,7 @@ If the server lacks `start_setup` or refuses an argument, go on without it.
 If you cannot edit the app's code (ChatGPT, Claude.ai), register nothing:
 
 1. Read `get_setup_status`, `get_event_gaps` and `get_required_events`.
-2. Tell the user the top missing moments and why they matter.
+2. Tell the user the top missing moments and why.
 3. Write a prompt for a coding agent in the repository: connect to
    `https://mcp.whisperr.net/install`, call `start_setup`, wire those moments.
 
@@ -60,7 +60,7 @@ Print a short update in plain English at each milestone:
 4. Before the checks: what you will check.
 
 In long coding stretches, say what changed at least **every 45 seconds**. Show
-no raw JSON, tool names, event codes or secrets. Never invent progress.
+no raw JSON, tool names, event codes or secrets. Invent no progress.
 
 ## Connect
 
@@ -177,7 +177,7 @@ inside the repository:
 1. `prepare --env <backend>/.env` gives `code_challenge` and `state_file`.
 2. Call `prepare_server_key_install` with `publishable_key`, that
    `code_challenge` and `destination: "local_env"`. The founder approves
-   **once**. Declined: go on without a key.
+   **once**. Declined: go on without it.
 3. `claim --state <state_file> --claim-id <claim_id>` within five minutes. It
    writes the key to the git-ignored `.env`.
 
