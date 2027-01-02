@@ -8,7 +8,7 @@ docs on 2026-10-05 (Grok: 2026-12-30); states updated 2026-12-30. "Owner" marks 
 
 | # | Item | Owner | State |
 |---|---|---|---|
-| 0.1 | `https://mcp.whisperr.net/plugin` answers over HTTPS: `401` with `WWW-Authenticate: Bearer resource_metadata=…` when unauthenticated; OAuth 2.1 with CIMD and DCR; scopes `data:read`, `install:write`, `changes:propose`, `offline_access` | eng | **Open.** `/plugin` returned 404 on 2026-12-30; it ships with whisperr-go #1109. Do not merge or release this kit version before it answers `401`: the plugin would not connect. `/mcp` and `/install` are live |
+| 0.1 | `https://mcp.whisperr.net/plugin` answers over HTTPS: `401` with `WWW-Authenticate: Bearer resource_metadata=…` when unauthenticated; OAuth 2.1 with CIMD and DCR; scopes `data:read`, `install:write`, `changes:propose`, `offline_access` | eng | Live. `/plugin` and `/install` answer `401` with the header (checked 2027-01-02) |
 | 0.2 | Every tool has `title` and `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint` | eng | Present on every tool. Some `idempotentHint` and `destructiveHint` values are wrong; see 0.9 |
 | 0.3 | Privacy policy `https://whisperr.net/privacy/` | George | Live (v1.0, 2026-10-05) |
 | 0.4 | Terms `https://whisperr.net/terms/` | George | Live |
@@ -16,7 +16,8 @@ docs on 2026-10-05 (Grok: 2026-12-30); states updated 2026-12-30. "Owner" marks 
 | 0.6 | Demo workspace "Whisperr Demo" with sample data; email + password login; no MFA, no email code, no magic link | George | Open |
 | 0.7 | Video walkthrough of the 5 positive test cases (needed by OpenAI): `https://whisperr.net/review/whisperr-plugin-demo.mp4`, set as `review.demo_recording_url` in `plugin.json` | George | Live (200, checked 2026-12-30) |
 | 0.8 | Self-test the server as a custom connector in Claude, ChatGPT developer mode, Claude Code, Codex, Cursor, Grok Build and Grok Bot; run every test case. In Cursor, confirm that OAuth accepts its redirect URI | eng + George | Open |
-| 0.9 | The live server has `register_events` with `dry_run`, the four `wiring` statuses, and tool hints and descriptions that pass each directory's rules (whisperr-go #1109) | eng | Open |
+| 0.9 | The live server has `register_events` with `dry_run`, the four `wiring` statuses, and tool hints and descriptions that pass each directory's rules (whisperr-go #1109, merged 2026-12-30) | eng | Check on the live server |
+| 0.10 | The live server has `start_setup`, `get_event_guide` with `format: "compact"`, and `register_events` with `skipped` and `wiring`. Release the kit version that uses them after this | eng | Open |
 
 ## 1. Claude: connector + plugin (Anthropic directory)
 
@@ -163,7 +164,7 @@ tests it first as a custom connector:
 ## 5. Official MCP Registry (`net.whisperr/whisperr`)
 
 **2.0.0 is published and active (2026-10-05).** 2.1.0 lists `/plugin` first, then
-`/install` and `/mcp`. Publish it only after `/plugin` is live (0.1). The namespace is proven with the DNS TXT record
+`/install` and `/mcp`. `/plugin` is live (0.1), so it can be published. The namespace is proven with the DNS TXT record
 `v=MCPv1; k=ed25519; p=FqPSEDDJMimZd8suHKCtWNPVZv30FHcUmYGe7nyKDh0=` on the
 apex `whisperr.net`. The Ed25519 private key is on George's Mac at
 `~/.config/whisperr/mcp-registry/key.pem` (mode 600, never commit it).

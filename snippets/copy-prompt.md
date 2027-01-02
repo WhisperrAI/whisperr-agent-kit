@@ -1,14 +1,21 @@
-# Copy-prompt fallback
+# Copy prompts
+
+## With the Whisperr MCP server
+
+Connect `https://mcp.whisperr.net/install` (browser sign-in), then paste:
+
+```text
+Set up Whisperr in this app. Call start_setup on the Whisperr MCP server first and follow it to the end. Tell me your progress in short, plain English.
+```
+
+The agent reads the plan, registers the events and checks the install by itself.
+
+## Without an MCP server
 
 Use this prompt in AI app builders that cannot add a custom MCP server, or
 when you do not want to connect one: Lovable, Bolt, Replit, Rork, v0 and
-similar tools.
-
-If your tool accepts a custom MCP server, connect
-`https://mcp.whisperr.net/install` instead (39 install tools, browser
-sign-in). The agent then reads the plan, registers the events and checks the
-install by itself. With this prompt alone it cannot do those steps: finish
-**Connect** on the dashboard **Home**.
+similar tools. With this prompt alone the agent cannot register events or check
+the install: finish **Connect** on the dashboard **Home**.
 
 The Whisperr dashboard builds the prompt for you: on **Home → Connect your
 code**, under **Other ways**, choose **App builder**. Use **Change** to pick
