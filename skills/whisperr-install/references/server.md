@@ -9,17 +9,22 @@ subscription cancelled, subscription ended.
 
 `<pm> add @whisperr/node@<version>` (Node 18+).
 
-## Key
+## Keys
 
-Server key (`wrk_…`) in `WHISPERR_API_KEY`. The install skill's "Server key"
-step writes it to the local `.env` and adds the empty name to `.env.example`.
-Never send it to a client. The deployed backend needs it in its own secret
-store: the founder sets it there.
+| Key | Where it comes from | Use it for |
+|---|---|---|
+| Publishable (`wpk_…`) | The app's public config or `get_publishable_key` | The client SDK: identity, session, the user's own consent answer, push |
+| Events-only server key (`wrk_…`, `events_write`) | The install skill's "Server key" step | Backend `track(userId, ...)` only |
+| Standard Server key (`wrk_…`) | The founder creates it in **Settings → API keys** | Backend `track` and `identify()`, contact changes, authoritative consent grants, catalog API |
 
-The key from that step only sends events (`track`). Whisperr refuses `identify`
-and every other call with HTTP 403 `events_write_only`. When this backend also
-calls `identify`, for example to confirm consent, tell the founder to replace
-it with a full server key from **Settings → API keys** in the dashboard.
+Both server keys go in `WHISPERR_API_KEY`, never in a client. The "Server key"
+step writes its key to the local `.env` and adds the empty name to
+`.env.example`. The deployed backend needs the key in its own secret store: the
+founder sets it there.
+
+With the events-only key, `identify` and every other call get HTTP 403
+`events_write_only`. Wire only `track` with it. When this backend must do more,
+tell the founder to replace it with a standard Server key.
 
 The installer writes only to a `.env` file that git ignores and does not track,
 and never replaces a key. On `write_failed`, tell the founder to revoke the
@@ -35,13 +40,41 @@ whisperr.track(userId, "subscription_cancelled", { reason: "too_expensive" });
 ```
 
 The user id is always explicit and must be the same id that the client SDK
-passes to `identify`. Same privacy rules: no email or phone as traits.
+passes to `identify`. No email or phone in properties.
 
-## Confirm consent
+## Consent
 
-Consent must be confirmed from your backend with the server key. Client code
-cannot do it. Where the backend stores the user's consent, send it with
-`identify`:
+The client SDK sends the user's own answer as `emailOptedIn` and can always opt
+out. Whether its "yes" opts the email in depends on the owner's answer to "Does
+your signup get permission to email users?" in the dashboard: see the client
+reference, such as [web.md](web.md). With **No**, no answer yet, or when the app
+requires the server key for email, only a backend with a standard Server key
+can opt it in. A client can never opt in a phone.
+
+Sync every channel opt-out the app stores, push as well as email, in the code
+path that saves it (an unsubscribe link, a settings API, an admin tool). Either
+server key can do it:
+
+```ts
+whisperr.track(userId, "marketing_consent_changed", { channel: "email", status: "opted_out" });
+```
+
+No other event changes Whisperr's consent. An `"opted_in"` status counts only
+from a standard Server key.
+
+For an in-app push switch (not the OS permission), track the same event with
+`channel: "push"` where the app saves the switch, client or server. When the
+user turns it back on, send `"opted_in"` from a backend with a standard Server
+key.
+
+## Only with a standard Server key
+
+Skip this section when the backend has the events-only key: each call here gets
+HTTP 403 `events_write_only`.
+
+Where the backend stores the user's consent, confirm it with `identify`. This
+makes the contact sendable, also for an address the app sent first. Send the
+app's own flags, never a guess:
 
 ```ts
 whisperr.identify(userId, {
@@ -51,21 +84,16 @@ whisperr.identify(userId, {
 });
 ```
 
-Send the app's own flags, never a guess. This server-key `identify` is what
-makes the contact sendable, also for an address the app sent first.
+Same privacy rules as the client: no email or phone as traits.
 
-The Node, Python, PHP and .NET SDKs send `opted_in: true` when `optedIn` is
-omitted, and their `email` and `phone` shortcuts do the same. Wire a channel only when
-the app holds consent for it, or pass `optedIn: false`.
+In the Node, Python, PHP and .NET SDKs, an email or push channel without
+`optedIn` is sent as opted in, and so are the `email` and push token shortcuts.
+The `phone` shortcut sends the number without consent, so a new number stays
+pending. Wire a channel only when the app holds consent for it, or pass
+`optedIn: false`. Every `identify` that sends this user's email must pass the
+stored choice, so use the `channels` form, not the `email` shortcut.
 
-Sync every channel opt-out the app stores, push as well as email, in the code
-path that saves it. When the backend records an email opt-out (an unsubscribe
-link, a settings API, an admin tool), call `identify` in that code path with
-the email channel opted out. A plain event does not change Whisperr's consent (only
-`marketing_consent_changed` with `channel` and `status` does), and the client
-may never identify the user again. Use the `channels` form: the `email`
-shortcut always opts the address in. For the same reason, every other server
-`identify` that sends this user's email must pass the stored choice.
+After an email opt-out, that means:
 
 ```ts
 whisperr.identify(userId, {
@@ -77,14 +105,11 @@ Python and PHP name the field `opted_in` (`"opted_in": False`,
 `'opted_in' => false`). .NET: `new WhisperrChannel(WhisperrChannelType.Email,
 email, optedIn: false)`.
 
-For an in-app push switch (not the OS permission), track
-`marketing_consent_changed` with `channel: "push"` and `status: "opted_out"`
-where the app saves the switch, client or server. Send `"opted_in"` from the
-server when the user turns it back on: a publishable key can only opt out.
-
-`POST /v1/consent/assertions` (server key only) records consent proof or an
-opt-out. It does not make a contact sendable by itself. Docs:
+`POST /v1/consent/assertions` records consent proof or an opt-out. It does not
+make a contact sendable by itself. Docs:
 https://docs.whisperr.net/concepts/consent/
+
+## Flush and Express
 
 Serverless (Lambda, Vercel functions): `await whisperr.flush()` before the
 handler returns. Long-running servers: `await whisperr.shutdown()` on exit.

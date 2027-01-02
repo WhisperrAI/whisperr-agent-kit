@@ -8,6 +8,8 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://api.whisperr.net/oauth/mcp/authorize",
+            "tokenUrl": "https://api.whisperr.net/oauth/mcp/token",
             "client": {
               "mode": "cimd"
             },
