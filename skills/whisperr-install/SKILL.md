@@ -181,8 +181,9 @@ Run the baseline command again and fix every new error or warning.
 Call `register_events` with every new event: `code`, `name`, `slot`, `side`,
 `payload_schema`, `sample_properties` (synthetic, same names as the call site)
 and `absent_properties`. First send `dry_run: true` with `skipped` and `wiring`
-(section 5). Fix `failed`, `missing_properties` and the `open_gaps` this app
-has. Then call it again without `dry_run` to commit. If the tool is missing: `prepare_code_source` →
+(section 5). Fix `failed`, `missing_properties` and real `open_gaps`, and answer
+`setup_questions`. Then call it without `dry_run` to commit. If the tool is
+missing: `prepare_code_source` →
 `create_registration_draft` → `begin_registration_validation` →
 `submit_isolated_test_events` → `commit_registration`.
 

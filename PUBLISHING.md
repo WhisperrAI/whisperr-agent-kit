@@ -17,7 +17,7 @@ docs on 2026-10-05 (Grok: 2026-12-30); states updated 2026-12-30. "Owner" marks 
 | 0.7 | Video walkthrough of the 5 positive test cases (needed by OpenAI): `https://whisperr.net/review/whisperr-plugin-demo.mp4`, set as `review.demo_recording_url` in `plugin.json` | George | Live (200, checked 2026-12-30) |
 | 0.8 | Self-test the server as a custom connector in Claude, ChatGPT developer mode, Claude Code, Codex, Cursor, Grok Build and Grok Bot; run every test case. In Cursor, confirm that OAuth accepts its redirect URI | eng + George | Open |
 | 0.9 | The live server has `register_events` with `dry_run`, the four `wiring` statuses, and tool hints and descriptions that pass each directory's rules (whisperr-go #1109, merged 2026-12-30) | eng | Check on the live server |
-| 0.10 | The live server has `start_setup`, `get_event_guide` with `format: "compact"`, and `register_events` with `skipped` and `wiring`. Release the kit version that uses them after this | eng | Open |
+| 0.10 | The live server has `start_setup`, `get_event_guide` with `format: "compact"`, and `register_events` with `skipped` and `wiring`. Merge or release the kit version that uses them after this | eng | Open |
 
 ## 1. Claude: connector + plugin (Anthropic directory)
 

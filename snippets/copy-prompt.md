@@ -5,7 +5,7 @@
 Connect `https://mcp.whisperr.net/install` (browser sign-in), then paste:
 
 ```text
-Set up Whisperr in this app. Call start_setup on the Whisperr MCP server first and follow it to the end. Tell me your progress in short, plain English.
+Set up Whisperr in this app. Call start_setup on the Whisperr MCP server first and follow it to the end. Leave uncommitted files you did not change alone and do not ask about them. Tell me your progress in short, plain English.
 ```
 
 The agent reads the plan, registers the events and checks the install by itself.
@@ -34,7 +34,7 @@ Platform: <Web | Next.js | React | Expo | React Native | Flutter | Swift>
 Email permission: <Yes | Per user | No | Not answered>
 Main action in this app: <MAIN_ACTION>
 Events already registered: <EVENT_CODES>
-If this is a git repo, before you change files: if the checked-out branch isn't main or master, ask me whether to continue from it or start from main or master (whichever exist); if there are uncommitted changes, ask me what to do with them (keep, stash, commit first or stop). Then create a new branch (e.g. whisperr/install) from the chosen one and commit there. Push or open a pull request only if I ask.
+If this is a git repo, before you change files: if the checked-out branch isn't main or master, ask me whether to continue from it or start from main or master (whichever exist). Leave uncommitted files you did not change alone and do not ask about them. Then create a new branch (e.g. whisperr/install) from the chosen one and commit there. Push or open a pull request only if I ask.
 ```
 
 - `<WPK_KEY>`: a publishable key (`wpk_…`). **Copy the prompt** adds it, and
@@ -49,9 +49,8 @@ If this is a git repo, before you change files: if the checked-out branch isn't 
 - `<EVENT_CODES>`: the event codes that are already registered for your
   app, comma-separated.
 - The last line keeps the agent's changes on a new git branch. If you are not
-  on `main` or `master`, or have uncommitted changes, the agent asks you first
-  which branch to start from and what to do with those changes. Builders
-  without git skip it.
+  on `main` or `master`, the agent asks you first which branch to start from.
+  It leaves your uncommitted files alone. Builders without git skip it.
 
 The prompt has no SDK versions and no install steps: setup.md installs the
 latest version of the right SDK.
