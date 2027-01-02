@@ -51,10 +51,15 @@ repo as a **plugin bundle**.
 4. **George — plugin:** same portal → **Submit new** → **Plugin bundle**.
    Repository `WhisperrAI/whisperr-agent-kit`, plugin path empty (repo root),
    tracked branch `main`. Select **Validate**, fix every **Blocking**
-   finding, then fill **Data handling** (reads personal data: no; sends data
-   to services other than declared connectors: no; under 18: no) and the four
-   acknowledgements. Keep **GitHub push webhook** and select **Submit for
-   review**. Then **Set up push updates** (needs repo admin).
+   finding, then fill **Data handling** and the four acknowledgements:
+   - Reads or stores personal data: **Yes**, through the declared connector.
+   - Sends data outside declared connectors: **Yes**. The server key helper
+     (`scripts/install-server-key.mjs`) sends a single-use claim and its
+     verifier to `https://api.whisperr.net/mcp/server-key/claim`.
+   - Under 18: **No**.
+
+   Keep **GitHub push webhook** and select **Submit for review**. Then
+   **Set up push updates** (needs repo admin).
 5. After approval select **Publish**. Later releases: raise `version`, merge
    to `main`; the directory scans each commit.
 

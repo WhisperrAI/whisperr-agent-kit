@@ -87,7 +87,7 @@ the Whisperr dashboard decides what the address gets. With **Yes**, it is
 opted in unless `emailOptedIn` is `false`. With **Per user**, only
 `emailOptedIn: true` opts it in. With **No**, with no answer yet, or when
 the app requires the server key for email, client code
-opts nothing in and your backend confirms consent with the server key
+opts nothing in and your backend confirms consent with a standard Server key
 ([server.md](server.md)). An earlier opt-out, including the unsubscribe
 link, is kept.
 
