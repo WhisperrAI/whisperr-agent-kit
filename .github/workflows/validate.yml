@@ -74,6 +74,7 @@ jobs:
             --exclude '^cursor://'
             --exclude '^vscode:'
             --exclude '^https://mcp\.whisperr\.net/'
+            --exclude '^https://api\.whisperr\.net/oauth/mcp/(authorize|token)$'
             --exclude '^https://registry\.modelcontextprotocol\.io/'
             --exclude '^https://raw\.githubusercontent\.com/WhisperrAI/whisperr-agent-kit/'
             --exclude '^https://(claude\.ai|platform\.openai\.com|chatgpt\.com|cursor\.com/marketplace/publish)'
