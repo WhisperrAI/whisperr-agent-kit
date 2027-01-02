@@ -5,7 +5,8 @@ Checks JSON syntax, the vendored JSON schemas (Agent Plugins 1.0.0 and
 MCP Registry server.json), skill and rule front matter, cross-file
 consistency (name, version, MCP URL), OpenAI listing limits and MCP auth
 settings, the Claude directory file rules, the install skill's length and
-required tool names, and that skill text names no
+required tool names, that the rule and snippets start setup with start_setup
+and the compact event guide, and that skill text names no
 literal Whisperr SDK version. Exit code 1 on any error.
 
 Usage: python3 scripts/validate.py [--require-schema]
@@ -355,11 +356,43 @@ def check_directory_files() -> None:
 # The install skill stays short: the server supplies the detail. It must still
 # name each server tool and field that a complete install depends on.
 INSTALL_SKILL = "skills/whisperr-install/SKILL.md"
-INSTALL_SKILL_MAX_CHARS = 14_000
+INSTALL_SKILL_MAX_CHARS = 12_500
 INSTALL_SKILL_TERMS = (
-    "report_business_classification", "get_required_events", "get_event_guide", "register_events",
+    "start_setup", "report_business_classification", "get_required_events", "get_event_guide", "register_events",
     "complete_integration", "get_event_check", "absent_properties", "wiring",
 )
+
+
+COMPACT_GUIDE = 'format: "compact"'
+# The same setup steps, for agents without the skill.
+SETUP_RULES = ("rules/whisperr.mdc", "snippets/AGENTS.md", "snippets/CLAUDE.md", "snippets/windsurf-whisperr.md")
+COPY_PROMPT = "snippets/copy-prompt.md"
+
+
+def setup_start_findings(text: str) -> list[str]:
+    """Setup text calls start_setup before the plan, and reads the compact guide."""
+    out = []
+    start, plan = text.find("`start_setup`"), text.find("`get_required_events`")
+    if start < 0:
+        out.append("must call `start_setup`")
+    elif 0 <= plan < start:
+        out.append("must name `start_setup` before `get_required_events`")
+    if not re.search(r"`get_event_guide`\s+with\s+`" + re.escape(COMPACT_GUIDE) + "`", text):
+        out.append(f"must call `get_event_guide` with `{COMPACT_GUIDE}`")
+    return out
+
+
+def check_setup_start() -> None:
+    for rel in (INSTALL_SKILL, *SETUP_RULES):
+        path = ROOT / rel
+        if not path.is_file():
+            err(f"{rel}: missing")
+            continue
+        for finding in setup_start_findings(path.read_text(encoding="utf-8")):
+            err(f"{rel}: {finding}")
+    path = ROOT / COPY_PROMPT
+    if not path.is_file() or "start_setup" not in path.read_text(encoding="utf-8"):
+        err(f"{COPY_PROMPT}: must have the start_setup prompt")
 
 
 def install_skill_findings(text: str) -> list[str]:
@@ -428,6 +461,7 @@ def main() -> int:
     check_manifests()
     check_skills(yaml)
     check_install_skill()
+    check_setup_start()
     check_rules(yaml)
     check_directory_files()
     check_no_sdk_versions()

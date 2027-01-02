@@ -21,8 +21,8 @@ MCP servers (Streamable HTTP, OAuth 2.1):
 
 | URL | Tools | Use it for |
 |---|---|---|
-| `https://mcp.whisperr.net/plugin` | 41 tools for the three skills | The plugin, and most clients |
-| `https://mcp.whisperr.net/install` | 39 install tools | Coding agents that only set up Whisperr, and runs without a browser |
+| `https://mcp.whisperr.net/plugin` | 42 tools for the three skills | The plugin, and most clients |
+| `https://mcp.whisperr.net/install` | 40 install tools | Coding agents that only set up Whisperr, and runs without a browser |
 | `https://mcp.whisperr.net/mcp` | Every tool | Full workspace administration |
 
 The first tool call opens a browser sign-in. You pick your Whisperr app and

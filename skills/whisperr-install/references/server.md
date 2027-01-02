@@ -81,15 +81,19 @@ handler returns. Long-running servers: `await whisperr.shutdown()` on exit.
 Express helper: `app.use(whisperrExpress(whisperr))` from
 `@whisperr/node/express`, after auth middleware.
 
-## Keep Whisperr off in tests, seeds and dev modes
+## Keep Whisperr on in local dev, off in tests and seeds
+
+When the key is set, Whisperr stays **on** in local development
+(`NODE_ENV=development`, `npm run dev`, dev routes), so the founder sees live
+events at once. Turn it off only in automated tests, CI and seed scripts.
 
 A test that starts the real server, or loads the `.env` that holds
 `WHISPERR_API_KEY`, sends its test users to the live app. So does a seed
 script or simulator that drives a locally running server. Read the
-repository's test scripts, CI config, seed scripts and dev routes, and set
-the SDK's `disabled` option from the same flag that turns that mode on
-(`NODE_ENV` is `test`, a dev-routes flag such as `DEV_ROUTES=1`, a seed or
-fake-clock flag). A README
+repository's test scripts, CI config and seed scripts, and set the SDK's
+`disabled` option from the flag that marks that run (`NODE_ENV` is `test`, or
+a seed or simulator flag). Never use a flag that is also on in normal local
+development. A README
 note is not enough. The option is `disabled: true` in Node, `disabled=True` in Python
 (the `WHISPERR_DISABLED` setting in Django; read the key with
 `os.environ.get`), `'disabled' => true` in PHP
@@ -105,7 +109,7 @@ const apiKey = process.env.WHISPERR_API_KEY?.trim() ?? "";
 if (!apiKey) console.warn("WHISPERR_API_KEY is not set: Whisperr is off");
 export const whisperr = createWhisperr({
   apiKey,
-  // Add the flag of every seed, simulation or dev-only mode the app has.
+  // Add the flag of every seed or simulator script. Keep local dev on.
   disabled: !apiKey || process.env.NODE_ENV === "test",
 });
 ```

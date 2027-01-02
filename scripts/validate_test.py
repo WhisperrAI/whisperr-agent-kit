@@ -6,6 +6,7 @@ from validate import (
     INSTALL_SKILL_TERMS,
     install_skill_findings,
     openai_auth_findings,
+    setup_start_findings,
     version_findings,
     without_server_extensions,
 )
@@ -86,6 +87,26 @@ class InstallSkillTest(unittest.TestCase):
             with self.subTest(term=term):
                 text = " ".join(t for t in INSTALL_SKILL_TERMS if t != term)
                 self.assertEqual(install_skill_findings(text), [f"must mention `{term}`"])
+
+
+class SetupStartTest(unittest.TestCase):
+    GUIDE = '`get_event_guide` with `format: "compact"`'
+
+    def test_accepts_start_setup_and_compact_guide(self):
+        self.assertEqual(setup_start_findings(f"`start_setup`, `get_required_events`, {self.GUIDE}"), [])
+
+    def test_requires_start_setup_first(self):
+        for text in (
+            f"`get_required_events`, {self.GUIDE}",
+            f"`get_required_events`, `start_setup`, {self.GUIDE}",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(len(setup_start_findings(text)), 1)
+
+    def test_requires_the_compact_guide(self):
+        for guide in ("", "`get_event_guide`", '`get_event_guide` with `format: "full"`'):
+            with self.subTest(guide=guide):
+                self.assertEqual(len(setup_start_findings(f"`start_setup`, `get_required_events`, {guide}")), 1)
 
 
 if __name__ == "__main__":
