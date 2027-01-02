@@ -51,15 +51,11 @@ If you cannot edit the app's code (ChatGPT, Claude.ai), register nothing:
 
 ## Talk to the founder
 
-Give a short update in plain English at each milestone:
-
-1. Product mapped: what it does, and the moments that matter.
-2. SDK and identity done: how Whisperr knows a returning user.
-3. Backend done: which server actions are wired.
-4. Before the checks: what you will check.
-
-While coding, say what changed at least **every 45 seconds**. Show no raw JSON,
-tool names, event codes or secrets. Invent no progress.
+Write **one plain sentence** of progress before each substantial edit or build,
+and at least **every 30 seconds** during longer work. Say what you found in the
+product, what now works, or what you check next. Right after the server
+key is installed, write at most **40 words**. Show no raw JSON, tool names, event codes or
+secrets. Invent no progress.
 
 ## Connect
 
@@ -101,6 +97,10 @@ Answer each with `file:line`:
 6. Which system is the authority on revenue?
 
 Then call `report_business_classification` from the code. Do not ask the user.
+Keep an existing classification unless code evidence clearly contradicts it.
+Software for freelancers or companies to manage clients, proposals, invoices or
+business workflows is `b2b_saas`, even with individual accounts and monthly
+subscriptions.
 
 ## 2. Design
 
@@ -159,6 +159,9 @@ Identity and consent below are for the **client SDK**. A backend only calls
   track the paywall.
 - **Stripe, store notifications or own billing:** send `subscription_*` and
   `trial_*` only from the server, after it saves the new state.
+- **Account deletion.** Immediate deletion still starts with a request: send
+  `account_deletion_requested` when the server accepts it, and `account_deleted`
+  after the deletion succeeds.
 - **Automatic events:** never `track()` or register a code in `automatic_events`.
 - **Catalog.** If a backend sells products, courses or content, follow
   `get_catalog_integration_guide`. A feed is registered on `/install` or `/mcp`.
@@ -236,18 +239,14 @@ Then call `get_event_check` **once**. Do not poll: no events yet is normal.
 
 ## Finish
 
-Write for a founder, in **under 150 words**. No tables, file lists or code.
+Write for a founder, in **at most 80 words**. No tables, file lists or code.
 **Never headline `pending_release`** or another status. In order:
 
-1. **What is wired**, in the app's own words, and any gaps or owner decisions
-   left.
-2. **The first retention opportunity:** one moment where users can stall or
-   leave. No promises or invented numbers.
-3. **What is not proven**, or only the user can do (`message_for_user`,
-   `unproven`), briefly.
-4. **One next step** to see the first live event: one exact action in the local
-   app and its event. Example: "Finish one lesson: `lesson_completed` shows on
-   the **Data** page."
-5. **The dashboard link** from `get_dashboard_link`.
+1. **What works**, in the app's own words.
+2. **What remains:** gaps, owner decisions and what is not proven
+   (`message_for_user`, `unproven`).
+3. **One next action**, exact, in the local app. Example: "Finish one lesson:
+   `lesson_completed` shows on the **Data** page."
+4. **The dashboard link** from `get_dashboard_link`.
 
 For later changes, use the `whisperr-keep-in-sync` skill.
