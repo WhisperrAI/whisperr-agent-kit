@@ -2,7 +2,8 @@
 # Build the OpenAI plugin upload ZIP (ChatGPT + Codex plugin directory).
 #
 # The package uses the portable Agent Plugins layout that OpenAI documents:
-# plugin.json (with extensions.com.openai), mcp.json, skills/, assets/.
+# plugin.json (with extensions.com.openai), mcp.json, skills/, assets/, and the
+# server key installer that the install skill runs.
 # Claude- and Cursor-only files stay out of the ZIP.
 # Output: dist/whisperr-openai-plugin.zip
 set -euo pipefail
@@ -17,6 +18,8 @@ mkdir -p "$stage"
 
 cp "$root/plugin.json" "$root/mcp.json" "$root/README.md" "$root/LICENSE" "$stage/"
 cp -R "$root/skills" "$root/assets" "$stage/"
+mkdir "$stage/scripts"
+cp "$root/scripts/install-server-key.mjs" "$stage/scripts/"
 find "$stage" \( -name '.DS_Store' -o -name '__MACOSX' \) -prune -exec rm -rf {} +
 
 # Fail early if a referenced asset or skill is missing from the package.

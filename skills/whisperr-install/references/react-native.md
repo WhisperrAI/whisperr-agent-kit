@@ -120,6 +120,11 @@ Screens (only if the event plan has a screen event):
 
 ## Push (only if the app already uses push notifications)
 
+Tell the user that promotional pushes need consent and an off switch
+(App Review guideline 4.5.4).
+
+`setPushPermission` sends `push_permission_changed`: never track or register it.
+
 Never add push to an app without it, and never add a permission prompt.
 Whisperr code reads the permission that the app already asks for.
 

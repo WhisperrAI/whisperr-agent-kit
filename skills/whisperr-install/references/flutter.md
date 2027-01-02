@@ -114,6 +114,11 @@ from a `NavigatorObserver` or the router.
 
 ## Push (only if the app already uses firebase_messaging)
 
+Tell the user that promotional pushes need consent and an off switch
+(App Review guideline 4.5.4).
+
+`setPushPermission` sends `push_permission_changed`: never track or register it.
+
 Send the token only after `identify`. Keep it in `lastPushToken` so the
 helper sends it on every launch and login:
 

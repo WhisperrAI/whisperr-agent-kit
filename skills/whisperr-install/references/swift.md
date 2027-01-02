@@ -130,6 +130,9 @@ Add them only when the event plan asks for a screen event.
 
 ## Push (only if the app already registers for remote notifications)
 
+Tell the user that promotional pushes need consent and an off switch
+(App Review guideline 4.5.4).
+
 These static calls are synchronous. They wait for `initialize` by
 themselves. Send the token only after `identify`: keep it in
 `lastPushToken` so the helper sends it on every launch and login, and send

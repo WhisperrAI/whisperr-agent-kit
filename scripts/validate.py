@@ -5,7 +5,7 @@ Checks JSON syntax, the vendored JSON schemas (Agent Plugins 1.0.0 and
 MCP Registry server.json), skill and rule front matter, cross-file
 consistency (name, version, MCP URL), OpenAI listing limits and MCP auth
 settings, the Claude directory file rules, the install skill's length and
-required tool names, that the rule and snippets start setup with start_setup
+required tool names, the tool counts in the docs, that the rule and snippets start setup with start_setup
 and the compact event guide, and that skill text names no
 literal Whisperr SDK version. Exit code 1 on any error.
 
@@ -360,7 +360,28 @@ INSTALL_SKILL_MAX_CHARS = 12_500
 INSTALL_SKILL_TERMS = (
     "start_setup", "report_business_classification", "get_required_events", "get_event_guide", "register_events",
     "complete_integration", "get_event_check", "absent_properties", "wiring",
+    "prepare_server_key_install",
 )
+
+# Tools on each endpoint (whisperr-go internal/mcp plugin.go and install.go).
+PLUGIN_TOOLS = 43
+INSTALL_TOOLS = 41
+TOOL_COUNT_TEXT = {
+    "README.md": (f"| {PLUGIN_TOOLS} tools for the three skills |", f"| {INSTALL_TOOLS} install tools |"),
+    "PUBLISHING.md": (f"{PLUGIN_TOOLS} tools",),
+}
+
+
+def tool_count_findings(rel: str, text: str) -> list[str]:
+    """The docs name the current number of tools on /plugin and /install."""
+    return [f"must say `{phrase}`" for phrase in TOOL_COUNT_TEXT[rel] if phrase not in text]
+
+
+def check_tool_counts() -> None:
+    for rel in TOOL_COUNT_TEXT:
+        path = ROOT / rel
+        for finding in tool_count_findings(rel, path.read_text(encoding="utf-8") if path.is_file() else ""):
+            err(f"{rel}: {finding}")
 
 
 COMPACT_GUIDE = 'format: "compact"'
@@ -461,6 +482,7 @@ def main() -> int:
     check_manifests()
     check_skills(yaml)
     check_install_skill()
+    check_tool_counts()
     check_setup_start()
     check_rules(yaml)
     check_directory_files()

@@ -23,6 +23,10 @@ jobs:
       - run: pip install "jsonschema[format]>=4.23" pyyaml
       - run: python3 scripts/validate.py --require-schema
       - run: python3 -m unittest discover -s scripts -p '*_test.py'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: node --test scripts/install-server-key.test.mjs
 
   claude-plugin:
     name: Claude Code plugin validate
@@ -46,7 +50,7 @@ jobs:
       - name: ZIP holds the portable package only
         run: |
           unzip -Z1 dist/whisperr-openai-plugin.zip > files.txt
-          for f in plugin.json mcp.json skills/whisperr-install/SKILL.md assets/logo.png assets/icon.png; do
+          for f in plugin.json mcp.json skills/whisperr-install/SKILL.md scripts/install-server-key.mjs assets/logo.png assets/icon.png; do
             grep -qx "$f" files.txt || { echo "missing $f"; exit 1; }
           done
           if grep -E '^(\.claude-plugin|\.cursor-plugin|hooks|\.app\.json|REVIEWER-NOTES)' files.txt; then echo "unexpected file"; exit 1; fi

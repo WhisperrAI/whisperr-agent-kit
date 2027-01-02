@@ -21,8 +21,8 @@ MCP servers (Streamable HTTP, OAuth 2.1):
 
 | URL | Tools | Use it for |
 |---|---|---|
-| `https://mcp.whisperr.net/plugin` | 42 tools for the three skills | The plugin, and most clients |
-| `https://mcp.whisperr.net/install` | 40 install tools | Coding agents that only set up Whisperr, and runs without a browser |
+| `https://mcp.whisperr.net/plugin` | 43 tools for the three skills | The plugin, and most clients |
+| `https://mcp.whisperr.net/install` | 41 install tools | Coding agents that only set up Whisperr, and runs without a browser |
 | `https://mcp.whisperr.net/mcp` | Every tool | Full workspace administration |
 
 The first tool call opens a browser sign-in. You pick your Whisperr app and
@@ -71,7 +71,9 @@ Deeplink (paste into a browser):
 
 For the skills and the rule, copy [`rules/whisperr.mdc`](rules/whisperr.mdc)
 to `.cursor/rules/whisperr.mdc` and the [`skills/`](skills/) folders to
-`.cursor/skills/`. The full plugin (MCP server, skills and rule) is also
+`.cursor/skills/`. To let the agent install a server key, also copy
+[`scripts/install-server-key.mjs`](scripts/install-server-key.mjs) to
+`.cursor/scripts/`. The full plugin (MCP server, skills and rule) is also
 available from the Cursor Marketplace after review.
 
 ### VS Code (GitHub Copilot agent mode)
@@ -187,11 +189,17 @@ key variable. The `whisperr-install` skill offers to do this for you.
 
 ## What this kit runs, sends and stores
 
-- The kit contains only text: manifests, skills, rules and images. It runs no
-  code on your machine and installs no packages by itself. Your agent runs
+- The kit contains manifests, skills, rules, images and one script that your
+  agent can run, `scripts/install-server-key.mjs` (Node, no packages). It runs
+  nothing and installs no packages by itself. Your agent runs
   the commands that the skills describe (package install, build, analyze), in
   your terminal, with your approval settings.
-- The only network destination the kit configures is the Whisperr MCP server
+- **Server key.** After you approve it once, the script gets a new server key
+  from `api.whisperr.net` and adds it to your backend's `.env`. It stops if git
+  tracks the file or does not ignore it, or if a key is there. It never prints
+  the key. The key can send events, but cannot read users or manage your
+  workspace. You can revoke it in **Settings → API keys**.
+- The only other network destination the kit configures is the Whisperr MCP server
   `mcp.whisperr.net` (`/plugin`, or `/install` and `/mcp` when you choose them), operated by
   Whisperr. It uses your browser sign-in, or the install token you create. Your agent sends it
   tool arguments: event definitions (code, name, property schema), synthetic
@@ -229,6 +237,7 @@ https://whisperr.net/terms/ · Security: https://whisperr.net/security/
 | `skills/` | The three skills (shared by every agent) |
 | `snippets/` | `AGENTS.md`, `CLAUDE.md` and Windsurf blocks, copy-prompt fallback, `install.mcp.json` (setup-only MCP config) |
 | `registry/server.json` | Official MCP Registry entry `net.whisperr/whisperr` (`/plugin`, `/install` and `/mcp`) |
+| `scripts/install-server-key.mjs` | Puts a server key in a git-ignored `.env` without printing it |
 | `scripts/validate.py` | Manifest, schema and skill checks (CI) |
 | `scripts/build-openai-zip.sh` | Builds `dist/whisperr-openai-plugin.zip` for the OpenAI plugin portal |
 | `REVIEWER-NOTES.md` | Test-account text for the OpenAI portal's Review details (not in the ZIP) |
@@ -239,6 +248,8 @@ https://whisperr.net/terms/ · Security: https://whisperr.net/security/
 ```bash
 pip install jsonschema pyyaml
 python3 scripts/validate.py --require-schema
+python3 -m unittest discover -s scripts -p '*_test.py'
+node --test scripts/install-server-key.test.mjs
 claude plugin validate --strict .claude-plugin/plugin.json
 ./scripts/build-openai-zip.sh
 ```
