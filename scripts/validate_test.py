@@ -7,6 +7,7 @@ from validate import (
     install_skill_findings,
     openai_auth_findings,
     setup_start_findings,
+    tool_count_findings,
     version_findings,
     without_server_extensions,
 )
@@ -87,6 +88,16 @@ class InstallSkillTest(unittest.TestCase):
             with self.subTest(term=term):
                 text = " ".join(t for t in INSTALL_SKILL_TERMS if t != term)
                 self.assertEqual(install_skill_findings(text), [f"must mention `{term}`"])
+
+
+class ToolCountTest(unittest.TestCase):
+    def test_accepts_the_current_counts(self):
+        self.assertEqual(tool_count_findings("README.md", "| 43 tools for the three skills | | 41 install tools |"), [])
+        self.assertEqual(tool_count_findings("PUBLISHING.md", "every directory: 43 tools that"), [])
+
+    def test_rejects_old_counts(self):
+        self.assertEqual(len(tool_count_findings("README.md", "| 42 tools for the three skills | | 40 install tools |")), 2)
+        self.assertEqual(len(tool_count_findings("PUBLISHING.md", "every directory: 42 tools that")), 1)
 
 
 class SetupStartTest(unittest.TestCase):

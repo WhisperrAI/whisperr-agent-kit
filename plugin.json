@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "whisperr",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Install the Whisperr SDK with your own coding agent, verify that events arrive, and answer retention questions from your Whisperr data. Connects to the Whisperr remote MCP server.",
   "author": {
     "name": "Whisperr",
@@ -89,7 +89,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "0.9.0: every setup starts with start_setup (42 tools on the plugin endpoint); the agent gives short progress messages, keeps Whisperr on in local development, leaves unrelated uncommitted files alone and ends with a short summary and one next step. 0.8.0: the plugin connects to https://mcp.whisperr.net/plugin, with 41 tools for the three skills (you sign in again once); the install skill is shorter and follows the grouped work order, one-call event registration and the wiring checklist; Superwall and Adapty apps no longer get a rule that reports subscription events twice. 0.7.1: mcp.json declares the ChatGPT sign-in settings (a client metadata document, with data:read, install:write and changes:propose requested on every connection), alongside server fixes so that ChatGPT and directory reviewers can complete sign-in. 0.7.0: an install ends with complete_integration, and the server checks it before calling the install finished."
+        "release_notes": "0.10.0: after one approval, the agent can create an event-only server key and save it in the backend's git-ignored .env file without showing it (43 tools on the plugin endpoint); progress messages come at each milestone and at least every 45 seconds. 0.9.0: every setup starts with start_setup (42 tools on the plugin endpoint); the agent gives short progress messages, keeps Whisperr on in local development, leaves unrelated uncommitted files alone and ends with a short summary and one next step. 0.8.0: the plugin connects to https://mcp.whisperr.net/plugin, with 41 tools for the three skills (you sign in again once); the install skill is shorter and follows the grouped work order, one-call event registration and the wiring checklist; Superwall and Adapty apps no longer get a rule that reports subscription events twice. 0.7.1: mcp.json declares the ChatGPT sign-in settings (a client metadata document, with data:read, install:write and changes:propose requested on every connection), alongside server fixes so that ChatGPT and directory reviewers can complete sign-in. 0.7.0: an install ends with complete_integration, and the server checks it before calling the install finished."
       }
     }
   }

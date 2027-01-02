@@ -11,8 +11,19 @@ subscription cancelled, subscription ended.
 
 ## Key
 
-Server key (`wrk_…`) in `WHISPERR_API_KEY`, set in the server's secret store.
-Add the name (empty) to `.env.example`. Never send it to a client.
+Server key (`wrk_…`) in `WHISPERR_API_KEY`. The install skill's "Server key"
+step writes it to the local `.env` and adds the empty name to `.env.example`.
+Never send it to a client. The deployed backend needs it in its own secret
+store: the founder sets it there.
+
+The key from that step only sends events (`track`). Whisperr refuses `identify`
+and every other call with HTTP 403 `events_write_only`. When this backend also
+calls `identify`, for example to confirm consent, tell the founder to replace
+it with a full server key from **Settings → API keys** in the dashboard.
+
+The installer writes only to a `.env` file that git ignores and does not track,
+and never replaces a key. On `write_failed`, tell the founder to revoke the
+`key_id` it prints. It needs Node 20 or later.
 
 ## Use
 
